@@ -252,7 +252,7 @@ const foot=()=>`<div class="foot">منصة تأمل: أداة تدريبية د�
 
 /* ===== الحالة ===== */
 const blank=()=>({done:{},nomu:{},basket:[],compass:{txt:'',share:true,sent:false,after:'',pid:null},cycle:{a:{},checked:false},
- notes:{mine:'',sent:false,verdict:'',q:'',qsent:false},tool:{task:'',type:'',crit:[],custom:'',scale:'three',peer:'',pub:false},keep:'',improve:'',
+ notes:{mine:'',sent:false,verdict:'',q:'',qsent:false},tool:{task:'',type:'',crit:[],custom:'',customs:['','',''],scale:'three',peer:'',pub:false},keep:'',improve:'',
  goal:{st:0,challenge:'',concept:'',cls:'',change:'',evidence:'',text:'',peer:{},final:false},
  task:{story:'ar',cls:'',date:'',ev:[],teach:false,ready:false,check:{},status:'لم يخطط'},g:{posts:0,given:[]},badges:[]});
 const S={mode:'teacher',tv:'loading',act:null,me:null,d:blank(),obs:LS.get('taamul-obs',{did:'',said:'',surp:''}),
@@ -425,21 +425,24 @@ function aStrat(){
  <div class="stack" style="margin-top:12px">${STRATS.map(([t,d])=>`<div class="card white"><div class="row sp"><b>${t}</b>${basketBtn(t)}</div><p class="muted">${d}</p></div>`).join('')}</div>
  <h3 style="margin-top:24px">لحظتان تفاعليتان</h3>${wallBlock('peer',1,'فائدة واحدة لتقويم الأقران في تخصصك','اكتب فائدة واحدة')}${wallBlock('doc',2,'كيف سيوثق طلابك تعلمهم الأسبوع القادم؟','فكرة واحدة ستجربها')}${doneBtn('strat')}`;
 }
+function myCustoms(t){if(!Array.isArray(t.customs))t.customs=[t.custom||'','',''];while(t.customs.length<3)t.customs.push('');return t.customs}
+function toolPreview(t){const all=toolCrit(t);const sc=SCALES[t.scale]||SCALES.three;
+ return `<b>كيف كان عملي اليوم؟</b><p class="muted">${h(t.task||'اسم المهمة')}</p><div class="scroll"><table class="tbl"><thead><tr><th>المعيار</th>${sc.map(s=>`<th>${s}</th>`).join('')}</tr></thead><tbody>${(all.length?all:['اختر معاييرك أو اكتبها من الأعلى']).map(c=>`<tr><td>${h(c)}</td>${sc.map(()=>'<td>○</td>').join('')}</tr>`).join('')}</tbody></table></div>${t.peer?`<p class="muted" style="margin-top:8px">ثم: ${h(t.peer)} مع زميل.</p>`:''}`}
 function aTool(){
- const t=S.d.tool;const all=t.crit.concat(t.custom.trim()?[t.custom.trim()]:[]).slice(0,5);const sc=SCALES[t.scale];
+ const t=S.d.tool;const cu=myCustoms(t);const all=toolCrit(t);
  return `<div class="card" style="background:var(--coralbg);border-color:transparent"><b>ما تصممه الآن هو ما ستطبقه في مهمة التأمل.</b><p class="muted">اختر مهمة ستدرّسها قريباً، ويفضّل في الأسبوع القادم.</p></div>
  <div class="sec-h"><span class="num">1</span><h3>المهمة</h3></div><input type="text" id="tt" data-bind="tool.task" placeholder="مثال: تجربة الذوبان، الصف السادس" value="${h(t.task)}">
  <div class="q" style="margin-top:8px">${['تجربة علمية','مسألة جماعية','مشروع كتابي','تحدٍّ تصميمي','بحث قصير'].map(x=>`<button class="btn sm ${t.type===x?'on':''}" data-ttype="${x}">${x}</button>`).join('')}</div>
- <div class="sec-h"><span class="num">2</span><h3>المعايير بلغة الطالب</h3></div><p class="muted">اختر من ثلاثة إلى خمسة. المعيار يصف شكل التعلم الجيد.</p>
+ <div class="sec-h"><span class="num">2</span><h3>المعايير بلغة الطالب</h3></div><p class="muted">اختر من القائمة، أو اكتب معاييرك بنفسك، أو اجمع بينهما. ثلاثة إلى خمسة معايير تكفي، والمعيار يصف شكل التعلم الجيد.</p>
  <div class="opts">${CRIT.map(c=>{const on=t.crit.includes(c);return `<button class="opt ${on?'on':''}" data-crit="${h(c)}"><span class="box">${on?'✓':''}</span><span>${c}</span></button>`}).join('')}</div>
- <label for="tc" style="margin-top:10px">معيار من صياغتك</label><input type="text" id="tc" data-bind="tool.custom" placeholder="أكتبه كما سيقرؤه طالبك" value="${h(t.custom)}">
+ <p style="margin:14px 0 4px"><b>معايير من صياغتك</b> <span class="muted">(اختياري، والخانة الفارغة لا تظهر في الأداة)</span></p><div class="stack" style="gap:8px">${cu.map((v,i)=>`<input type="text" id="tc${i}" data-bind="tool.customs.${i}" maxlength="140" placeholder="معيار ${['أول','ثانٍ','ثالث'][i]} بلغة طالبك" value="${h(v)}">`).join('')}</div>
  <div class="sec-h"><span class="num">3</span><h3>المقياس</h3></div><div class="q">${Object.keys(SCALES).map(k=>`<button class="btn sm ${t.scale===k?'on':''}" data-scale="${k}">${SCALEN[k]}</button>`).join('')}</div>
  <div class="sec-h"><span class="num">4</span><h3>نشاط تقويم الأقران المرافق</h3></div><div class="q">${['نجمتان وأمنية','قائمة تحقق سريعة','لحظة تأمل جماعي'].map(x=>`<button class="btn sm ${t.peer===x?'on':''}" data-tpeer="${x}">${x}</button>`).join('')}</div>
  <div class="sec-h"><span class="num">5</span><h3>هكذا سيراها طالبك</h3></div>
- <div class="card white"><b>كيف كان عملي اليوم؟</b><p class="muted">${h(t.task||'اسم المهمة')}</p><div class="scroll"><table class="tbl"><thead><tr><th>المعيار</th>${sc.map(s=>`<th>${s}</th>`).join('')}</tr></thead><tbody>${(all.length?all:['اختر معاييرك من الأعلى']).map(c=>`<tr><td>${h(c)}</td>${sc.map(()=>'<td>○</td>').join('')}</tr>`).join('')}</tbody></table></div>${t.peer?`<p class="muted" style="margin-top:8px">ثم: ${h(t.peer)} مع زميل.</p>`:''}</div>
- ${t.pub?'<p style="margin-top:14px"><span class="chip ok">نُشرت أداتك في جولة العروض ✓</span></p><p class="muted">يمكنك تعديل أداتك في أي وقت، وتظهر التعديلات لزملائك تلقائياً.</p>':`<button class="btn pri" style="width:100%;margin-top:14px" data-tpub ${all.length<3||!t.task?'disabled':''}>انشر أداتي في جولة العروض</button><p class="muted">يُفعَّل النشر بعد كتابة المهمة واختيار ثلاثة معايير على الأقل.</p>`}${doneBtn('tool')}`;
+ <div class="card white" id="tprev">${toolPreview(t)}</div>
+ ${t.pub?'<p style="margin-top:14px"><span class="chip ok">نُشرت أداتك في جولة العروض ✓</span></p><p class="muted">يمكنك تعديل أداتك في أي وقت، وتظهر التعديلات لزملائك تلقائياً.</p>':`<button class="btn pri" style="width:100%;margin-top:14px" id="tpubb" data-tpub ${all.length<3||!t.task?'disabled':''}>انشر أداتي في جولة العروض</button><p class="muted">يُفعَّل النشر بعد كتابة المهمة وثلاثة معايير على الأقل.</p>`}${doneBtn('tool')}`;
 }
-function toolCrit(t){return (t.crit||[]).concat(t.custom&&t.custom.trim()?[t.custom.trim()]:[]).slice(0,5)}
+function toolCrit(t){const own=Array.isArray(t.customs)?t.customs:[t.custom||''];return (t.crit||[]).concat(own.map(x=>(x||'').trim()).filter(Boolean))}
 function aGallery(){
  return `<p>تجول بين أدوات زملائك. ركّز على: وضوح المعايير، ولغة تناسب الطلاب، وسهولة التطبيق في الصف. اترك نجمتين وأمنية.</p>
  <div class="row sp" style="margin-top:8px"><span class="muted" id="galn"></span><button class="btn sm" data-galr>تحديث</button></div>
@@ -726,6 +729,7 @@ app.addEventListener('input',e=>{
  const el=e.target;
  if(el.dataset.obs){S.obs[el.dataset.obs]=el.value;LS.set('taamul-obs',S.obs);return}
  const b=el.dataset.bind;if(!b)return;setPath(b,el.value);save();
+ if(b.startsWith('tool.')){const pv=document.getElementById('tprev');if(pv)pv.innerHTML=toolPreview(S.d.tool);const pb=document.getElementById('tpubb');if(pb)pb.disabled=toolCrit(S.d.tool).length<3||!S.d.tool.task}
  if(b==='goal.text'){const x=document.getElementById('gtx');if(x){x.textContent=el.value;x.nextElementSibling.textContent=el.value}const q=document.getElementById('gq');if(q)q.innerHTML=qChips(quality(S.d.goal))}
 });
 app.addEventListener('click',async e=>{
