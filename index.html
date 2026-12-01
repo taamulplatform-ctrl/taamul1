@@ -168,6 +168,19 @@ textarea{min-height:96px;resize:vertical}
  .psheet .kcard .qr{width:38mm;height:38mm}
  .psheet .muted{color:#4d6a6f}
 }
+
+
+.scsplit{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:28px;align-items:start}
+.scpane{border-radius:20px;padding:18px;background:rgba(255,255,255,.06);border:2px solid rgba(127,214,209,.45)}
+.scpane.p1{border-color:rgba(242,120,92,.6)}
+.scpane h2{display:flex;gap:10px;align-items:center;font-size:22px;color:#fff;margin:0 0 14px}
+.scpane h2 .num{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#7fd6d1;color:#0f4c55;font-size:18px}
+.scpane.p1 h2 .num{background:#f2785c;color:#fff}
+.scpane h2 .cnt{margin-inline-start:auto;font-size:16px;background:rgba(255,255,255,.15);border-radius:99px;padding:2px 12px}
+.scpane .wall{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.scpane.p1 .note{border-inline-start:4px solid #f2785c}
+.scpane.p0 .note{border-inline-start:4px solid #7fd6d1}
+@media (max-width:800px){.scsplit{grid-template-columns:1fr}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 </head>
@@ -708,14 +721,18 @@ let scPoll=null;
 async function screenLoad(){
  if(!S.tr.key){app.innerHTML=`<div class="screen"><h1>افتح لوحة المدرب أولاً على هذا الجهاز</h1><p><a style="color:#fff" href="?trainer">لوحة المدرب</a></p></div>`;return}
  try{const d=await rpc('tr_dash',{p_key:S.tr.key,p_cohort:S.tr.cohort,p_pack:PK});if(!d)return;S.tr.dash=d;S.trainer=d.trainer||S.trainer;S.live=d.cohort.live_act;S.timerEnd=d.cohort.timer_end;
- const walls=S.live==='compass'?['compass']:S.live==='strat'?['peer','doc']:[];S.scWall=[];
- for(const w of walls){const l=await rpc('tr_wall',{p_key:S.tr.key,p_cohort:S.tr.cohort,p_pack:PK,p_wall:w});S.scWall=S.scWall.concat(l||[])}R()}catch(e){}
+ const walls=S.live==='compass'?['compass']:S.live==='strat'?['peer','doc']:[];const out=[];
+ for(const w of walls){const l=await rpc('tr_wall',{p_key:S.tr.key,p_cohort:S.tr.cohort,p_pack:PK,p_wall:w});out.push({k:w,list:l||[]})}S.scWalls=out;R()}catch(e){}
 }
+const SCW={compass:'إجابات البوصلة',peer:'اللحظة الأولى: فائدة لتقويم الأقران في تخصصك',doc:'اللحظة الثانية: كيف سيوثق طلابك تعلمهم الأسبوع القادم؟'};
+function scWallsHtml(){const W=S.scWalls||[];if(!W.length)return '';
+ if(W.length===1)return W[0].list.length?`<div class="wall" style="margin-top:28px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">${W[0].list.map(w=>`<div class="note">${h(w.body)}</div>`).join('')}</div>`:'';
+ return `<div class="scsplit">${W.map((x,i)=>`<section class="scpane p${i}"><h2><span class="num">${i+1}</span>${SCW[x.k]}<span class="cnt">${x.list.length}</span></h2><div class="wall">${x.list.length?x.list.map(w=>`<div class="note">${h(w.body)}</div>`).join(''):'<p style="color:#b9dedb">لا مشاركات بعد</p>'}</div></section>`).join('')}</div>`}
 function screen(){
  const D=S.tr.dash;if(!D)return;const a=actBy(S.live);const r=rosterRows();const nGoals=r.filter(x=>x.d.goal&&x.d.goal.final).length;
  app.innerHTML=`<div class="screen"><div class="row sp">${LOGO}<span class="chip">${h(D.cohort.name)}</span></div>
  <div style="margin-top:30px" class="row sp"><div><p style="color:#b9dedb">${PACK.short}</p><h1>${h(a.t)}</h1><p style="color:#cfe9e6;font-size:20px">${h(a.d)}</p></div><span class="tmr" data-left>${fmt(left())}</span></div>
- ${S.scWall&&S.scWall.length?`<div class="wall" style="margin-top:28px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">${S.scWall.map(w=>`<div class="note">${h(w.body)}</div>`).join('')}</div>`:''}
+ ${scWallsHtml()}
  ${a.id==='goal'?`<div class="card" style="margin-top:28px;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:#fff"><h2>${nGoals} من ${r.length} اعتمدوا أهدافهم</h2><div class="bar" style="margin-top:12px;background:rgba(255,255,255,.2)"><span style="width:${r.length?nGoals/r.length*100:0}%;background:#f2785c"></span></div></div>`:''}
  ${a.id==='task'?`<div class="reflect" style="margin-top:28px;background:rgba(255,255,255,.08)"><p>قبل أن تغادر: اشرح خطتك لزميلك في 30 ثانية.</p></div>`:''}
  <p style="margin-top:40px;color:#b9dedb">للدخول: امسح رمز بطاقتك أو افتح ${h(location.host+location.pathname)}</p></div>`;
