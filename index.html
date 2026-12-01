@@ -181,6 +181,12 @@ textarea{min-height:96px;resize:vertical}
 .scpane.p1 .note{border-inline-start:4px solid #f2785c}
 .scpane.p0 .note{border-inline-start:4px solid #7fd6d1}
 @media (max-width:800px){.scsplit{grid-template-columns:1fr}}
+
+.wa{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;background:#e7f8ee;border:1px solid #25d366;color:#0b5e2d;text-decoration:none}
+.wa svg{width:32px;height:32px;color:#25d366}
+.wa b{display:block}
+.wa small{color:#2f6b47}
+@media (prefers-color-scheme:dark){.wa{background:#0f2f1e;color:#bff1d2}.wa small{color:#9fd8b5}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 </head>
@@ -358,7 +364,7 @@ function pathsView(){
  const first=(S.me.name||'').split(' ')[0];const tot=Math.round(PROGS.reduce((a,p)=>a+progOf(p.id),0)/PROGS.length);
  return `<div class="band">${RIP}<div class="wrap"><div class="top">${LOGO}<span class="chip">${h(S.me.cohort_name)}</span></div><div class="hero"><h1>برامجي يا أ. ${h(first)}</h1><p>مسارك ثلاثة برامج متتالية. اختر البرنامج الذي تريد الدخول إليه.</p>
  <div style="margin-top:14px"><div class="row sp soft" style="font-size:14px"><span>إنجازك في المسار كاملاً</span><b style="color:#fff">${tot}%</b></div><div class="bar" style="background:rgba(255,255,255,.2);margin-top:6px"><span style="width:${tot}%;background:#f2785c"></span></div></div></div></div></div>
- <div class="wrap stack" style="padding-block:18px">${PROGS.map((p,i)=>{const pr=progOf(p.id);
+ <div class="wrap stack" style="padding-block:18px">${waCard()}${PROGS.map((p,i)=>{const pr=progOf(p.id);
  const goal=p.id===PK&&S.d.goal.final?`<p class="muted" style="margin-top:6px">هدفي: ${h(S.d.goal.text)}</p>`:'';
  const st=p.open?(pr===100?'<span class="chip ok">مكتمل ✓</span>':pr>0?'<span class="chip cor">جارٍ الآن</span>':'<span class="chip">متاح</span>'):'<span class="chip">يُفتح قريباً</span>';
  return `<div class="card white" style="${p.open?'':'opacity:.75'}"><div style="display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center">${ring(pr,p.open?'var(--lagoon)':'var(--line)')}<div><span class="muted">البرنامج ${i+1} · ${p.d}</span><h3>${h(p.n)}</h3><div class="row" style="margin-top:6px">${st}${p.id===PK&&S.d.task.status!=='لم يخطط'?`<span class="chip">مهمة التأمل: ${h(S.d.task.status)}</span>`:''}</div>${goal}</div></div>
@@ -375,11 +381,13 @@ function nextCard(){
  const i=jd?ACTS.findIndex(a=>a.id===jd):-1;const nx=ACTS.slice(i+1).find(a=>!S.d.done[a.id])||und[0];
  return `<div class="card nextc" style="margin-bottom:14px">${jd?`<span class="chip ok">أنجزت «${h(actBy(jd).t)}» ✓</span>`:''}<p class="muted" style="margin:8px 0 2px">${S.live===nx.id?'المدرب فتح هذا النشاط الآن':'النشاط التالي متى كنت جاهزاً'}</p><div class="row sp"><b>${h(nx.t)}</b><button class="btn pri sm" data-open="${nx.id}">ابدأ ←</button></div></div>`;
 }
+const waCard=(t)=>S.me&&S.me.wa?`<a class="wa" href="${h(S.me.wa)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.3.8 3.2.7a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg><span><b>${t||'انضم إلى مجموعة الواتساب'}</b><small>لتصلك التنبيهات والمواد من المدرب</small></span><span aria-hidden="true">←</span></a>`:'';
 function meView(){
  const m=S.me;const e=earned().map(b=>b.id);const n=ACTS.filter(a=>S.d.done[a.id]).length;const ini=(m.name||'؟').trim().charAt(0);
  return `<div class="band">${RIP}<div class="wrap"><div class="top">${LOGO}<span class="chip">${h(m.cohort_name)}</span></div><div class="hero" style="display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center"><span class="avatar">${h(ini)}</span><div><h1 style="font-size:26px">أ. ${h(m.name)}</h1><p style="margin:2px 0 0">بطاقتك: <b dir="ltr" style="font-family:'Readex Pro';letter-spacing:.12em">${m.code}</b>${S.trainer?` · مدربك: ${h(S.trainer)}`:''}</p></div></div></div></div>
  <div class="wrap stack" style="padding-block:18px">
  <div class="grid3"><div class="kpi"><b>⭐ ${stars()}</b>نجومك</div><div class="kpi"><b>🏅 ${e.length}</b>من ${BADGES.length} شارات</div><div class="kpi"><b>${n}/${ACTS.length}</b>أنشطة أنجزتها</div></div>
+ ${waCard()}
  <div class="card"><b>شاراتي</b><div class="bdgs" style="margin-top:10px">${BADGES.map(b=>badgeHtml(b,e.includes(b.id))).join('')}</div><p class="muted" style="margin-top:8px">النجوم: نجمة لكل نشاط تنجزه أو مشاركة على الجدار أو ملاحظة لزميل، ونجمتان لاعتماد هدفك، وثلاث لتسليم مهمتك.</p></div>
  <div class="card"><b>أنشطتي</b><div class="stack" style="margin-top:10px;gap:6px">${ACTS.map((a,i)=>`<button class="mrow" data-open="${a.id}"><span class="dot ${S.d.done[a.id]?'y':''}">${S.d.done[a.id]?'✓':i+1}</span><span>${h(a.t)}</span><span class="muted">${S.d.done[a.id]?'أنجزته':'لم يُنجز'}</span></button>`).join('')}</div></div>
  <div class="card"><b>بياناتي</b><label for="mynm" style="margin-top:10px">اسمك كما يظهر للمدرب والزملاء</label><div class="row" style="flex-wrap:nowrap"><input id="mynm" type="text" value="${h(m.name)}"><button class="btn sec" data-myname>حفظ</button></div></div>
