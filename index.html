@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0f4c55">
+<meta name="theme-color" content="#172951">
 <title>منصة تأمل</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%230f4c55'/%3E%3Cpath d='M20 8c4 6 6 9 6 12a6 6 0 0 1-12 0c0-3 2-6 6-12z' fill='%23f2785c'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%23172951'/%3E%3Crect x='3' y='3' width='42' height='42' rx='10' fill='none' stroke='%23ffffff' stroke-width='3'/%3E%3Crect x='11' y='24' width='9' height='15' rx='1.5' fill='%23ffffff'/%3E%3Crect x='22' y='30' width='8' height='9' rx='1.5' fill='%23ffffff'/%3E%3Crect x='32' y='34' width='7' height='5' rx='1.5' fill='%23ffffff'/%3E%3Cpath d='M15.5 24V16' stroke='%235cc6cc' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M15.5 17.5C16.5 11.5 21.5 8.5 28 9.5C27 15.5 22 18.5 15.5 17.5Z' fill='%235cc6cc'/%3E%3Cpath d='M15.5 19.5C14.5 15 11 12.5 6.5 13.5C7.5 17.5 11 20 15.5 19.5Z' fill='%235cc6cc'/%3E%3C/svg%3E">
 <style>
 /* VOICE everyday learning tool for adult professionals: calm, warm, respectful
    IDEA the still surface of water: a drop falls (the question), ripples widen (reflection)
@@ -16,10 +16,10 @@
    TYPE Readex Pro for titles + IBM Plex Sans Arabic for text
    LAYOUT phone-first single column for teachers; wide two-panel dashboard for the trainer */
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0a1a1e);--surf:light-dark(#f3f8f8,#11272c);--line:light-dark(#d6e6e6,#22424a);
---ink:light-dark(#10292e,#e6f2f1);--soft:light-dark(#4d6a6f,#9bb9bb);
---deep:light-dark(#0f4c55,#0d3d45);--lagoon:light-dark(#2a9d99,#4cc3be);--lagoonbg:light-dark(#e3f4f3,#163a3d);
---coral:light-dark(#e0563a,#f2785c);--coralbg:light-dark(#fdece7,#3a2420);--ok:light-dark(#1f7a4d,#5fcf95);--okbg:light-dark(#e4f4ea,#173528);
+--bg:light-dark(#ffffff,#0b1324);--surf:light-dark(#f2f6f9,#121d33);--line:light-dark(#d5dde8,#26334f);
+--ink:light-dark(#14213d,#e7ecf5);--soft:light-dark(#4f5d78,#9aa8c2);
+--deep:light-dark(#172951,#13223f);--lagoon:light-dark(#00818d,#2bb3bd);--lagoonbg:light-dark(#e0f2f3,#0f3238);
+--coral:light-dark(#d9573c,#f0785e);--coralbg:light-dark(#fdece7,#3a2420);--ok:light-dark(#1f7a4d,#5fcf95);--okbg:light-dark(#e4f4ea,#173528);
 --warn:light-dark(#a35d00,#f0b354);--warnbg:light-dark(#fdf1dd,#3a2c14)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -32,21 +32,21 @@ button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
 .wrap{max-width:600px;margin:0 auto;padding:0 16px}
 .wide{max-width:1180px;margin:0 auto;padding:0 max(16px,3vw)}
-.band{background:var(--deep);color:#eef8f7;position:relative;overflow:hidden}
+.band{background:var(--deep);color:#eef2f9;position:relative;overflow:hidden}
 .band .rip{position:absolute;inset:auto -60px -120px auto;width:340px;height:340px;opacity:.5;pointer-events:none}
 .band a,.band .soft{color:#b9dedb}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:14px}
 .logo{display:flex;align-items:center;gap:10px;font-family:"Readex Pro";font-weight:700;font-size:20px}
-.logo svg{width:34px;height:34px}
+.logo svg{width:36px;height:36px;flex:none}.kcard .klogo{display:flex;align-items:center;justify-content:center;gap:6px;font-family:"Readex Pro";font-weight:700;color:#172951}.kcard .klogo svg{width:22px;height:22px}
 .hero{padding:6px 0 28px;position:relative}
 .hero p{color:#cfe9e6;max-width:46ch}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;font-size:13px;background:var(--lagoonbg);color:var(--ink);white-space:nowrap}
-.band .chip{background:rgba(255,255,255,.12);color:#eef8f7}
+.band .chip{background:rgba(255,255,255,.12);color:#eef2f9}
 .chip.ok{background:var(--okbg);color:var(--ok)}.chip.warn{background:var(--warnbg);color:var(--warn)}.chip.cor{background:var(--coralbg);color:var(--coral)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-weight:600}
 .btn:hover{border-color:var(--lagoon)}
 .btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.card:focus-visible{outline:3px solid var(--lagoon);outline-offset:2px}
-.btn.pri{background:var(--coral);border-color:var(--coral);color:#fff}
+.btn.pri{background:var(--lagoon);border-color:var(--lagoon);color:#fff}
 .btn.sec{background:var(--deep);border-color:var(--deep);color:#fff}
 .btn.sm{min-height:38px;padding:6px 12px;font-size:14px;border-radius:10px}
 .btn.on{background:var(--lagoonbg);border-color:var(--lagoon)}
@@ -279,8 +279,9 @@ const fmt=ms=>{const s=Math.ceil(ms/1000);return String(Math.floor(s/60)).padSta
 const left=()=>S.timerEnd?Math.max(0,new Date(S.timerEnd)-Date.now()):0;
 const BASE=location.origin+location.pathname;
 
-const RIP=`<svg class="rip drop" viewBox="0 0 340 340" aria-hidden="true"><g fill="none" stroke="#7fd6d1" stroke-width="2"><circle class="r" cx="170" cy="170" r="150"/><circle class="r" cx="170" cy="170" r="150"/><circle class="r" cx="170" cy="170" r="150"/></g><circle cx="170" cy="170" r="10" fill="#f2785c"/></svg>`;
-const LOGO=`<span class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="#7fd6d1" stroke-width="2" opacity=".5"/><circle cx="20" cy="20" r="11" fill="none" stroke="#7fd6d1" stroke-width="2"/><path d="M20 8c4 6 6 9 6 12a6 6 0 0 1-12 0c0-3 2-6 6-12z" fill="#f2785c"/></svg>منصة تأمل</span>`;
+const RIP=`<svg class="rip drop" viewBox="0 0 340 340" aria-hidden="true"><g fill="none" stroke="#5cc6cc" stroke-width="2"><circle class="r" cx="170" cy="170" r="150"/><circle class="r" cx="170" cy="170" r="150"/><circle class="r" cx="170" cy="170" r="150"/></g><circle cx="170" cy="170" r="10" fill="#5cc6cc"/></svg>`;
+const LOGO=`<span class="logo"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="3" width="42" height="42" rx="10" fill="none" stroke="#ffffff" stroke-width="3"/><rect x="11" y="24" width="9" height="15" rx="1.5" fill="#ffffff"/><rect x="22" y="30" width="8" height="9" rx="1.5" fill="#ffffff"/><rect x="32" y="34" width="7" height="5" rx="1.5" fill="#ffffff"/><path d="M15.5 24V16" stroke="#5cc6cc" stroke-width="2.6" stroke-linecap="round"/><path d="M15.5 17.5C16.5 11.5 21.5 8.5 28 9.5C27 15.5 22 18.5 15.5 17.5Z" fill="#5cc6cc"/><path d="M15.5 19.5C14.5 15 11 12.5 6.5 13.5C7.5 17.5 11 20 15.5 19.5Z" fill="#5cc6cc"/></svg>منصة تأمل</span>`;
+const LOGO_INK=`<span class="logo ink"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="3" width="42" height="42" rx="10" fill="none" stroke="#172951" stroke-width="3"/><rect x="11" y="24" width="9" height="15" rx="1.5" fill="#172951"/><rect x="22" y="30" width="8" height="9" rx="1.5" fill="#172951"/><rect x="32" y="34" width="7" height="5" rx="1.5" fill="#172951"/><path d="M15.5 24V16" stroke="#00818d" stroke-width="2.6" stroke-linecap="round"/><path d="M15.5 17.5C16.5 11.5 21.5 8.5 28 9.5C27 15.5 22 18.5 15.5 17.5Z" fill="#00818d"/><path d="M15.5 19.5C14.5 15 11 12.5 6.5 13.5C7.5 17.5 11 20 15.5 19.5Z" fill="#00818d"/></svg>منصة تأمل</span>`;
 const ICON={
  me:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6.5 8-6.5s7 2 8 6.5"/></svg>',
  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>',
@@ -590,7 +591,7 @@ function tplText(){
 }
 function tplDoc(){
  const t=S.d.task,o=S.obs;const p=s=>`<p>${h(s)}</p>`;
- return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:Arial;direction:rtl;font-size:12pt}h1{font-size:16pt;color:#0f4c55}h2{font-size:13pt;color:#0f4c55;margin-top:18pt}.g{color:#666;font-size:10pt}td{border:1px solid #ccc;padding:6pt;vertical-align:top}</style></head><body dir="rtl"><h1>تقرير مهمة التأمل والتعلم</h1>${p(PACK.name)}${p('المعلم: '+S.me.name)}
+ return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:Arial;direction:rtl;font-size:12pt}h1{font-size:16pt;color:#172951}h2{font-size:13pt;color:#172951;margin-top:18pt}.g{color:#666;font-size:10pt}td{border:1px solid #ccc;padding:6pt;vertical-align:top}</style></head><body dir="rtl"><h1>تقرير مهمة التأمل والتعلم</h1>${p(PACK.name)}${p('المعلم: '+S.me.name)}
  <table style="border-collapse:collapse;width:100%"><tr><td>هدفي الشخصي</td><td>${h(S.d.goal.text)}</td></tr><tr><td>الأداة</td><td>${h(S.d.tool.task?'أداة تقويم ذاتي لـ'+S.d.tool.task+(S.d.tool.peer?' مع '+S.d.tool.peer:''):'')}</td></tr><tr><td>الحصة</td><td>${h(t.cls+' - '+t.date)}</td></tr><tr><td>ملاحظاتي من الحصة</td><td>ماذا فعل الطلاب: ${h(o.did)}<br>ماذا قالوا: ${h(o.said)}<br>ما الذي فاجأني: ${h(o.surp)}</td></tr></table>
  ${TQ.map((q,i)=>`<h2>${i+1}. ${h(q[0])}</h2><p class="g">يقابل في سلم التقدير: ${h(q[1])}</p><p>&nbsp;</p><p>&nbsp;</p>`).join('')}<h2>المرفقات</h2><p class="g">أضف صور أعمال الطلاب أو الأداة هنا.</p></body></html>`;
 }
@@ -735,7 +736,7 @@ function trTasks(r,c){
 }
 function qrSvg(t){try{const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){return '<div class="muted" style="padding-top:40px">QR</div>'}}
 const cardUrl=k=>BASE+'?c='+k;
-function cardHtml(k,c,isNew,used){return `<div class="kcard" style="border-color:${c.color}">${isNew?'<span class="chip cor">جديدة</span>':''}${used?'<span class="chip">مُفعّلة</span>':''}<b style="display:block">منصة تأمل</b><div class="muted" style="font-size:13px">${h(c.name)}</div><div class="qr">${qrSvg(cardUrl(k))}</div><div class="code">${k}</div><div class="muted" style="font-size:13px">امسح الرمز. احتفظ بالبطاقة، فهي مفتاحك طوال المسار.</div></div>`}
+function cardHtml(k,c,isNew,used){return `<div class="kcard" style="border-color:${c.color}">${isNew?'<span class="chip cor">جديدة</span>':''}${used?'<span class="chip">مُفعّلة</span>':''}<span class="klogo">${LOGO_INK.replace('<span class="logo ink">','').replace('منصة تأمل</span>','')}منصة تأمل</span><div class="muted" style="font-size:13px">${h(c.name)}</div><div class="qr">${qrSvg(cardUrl(k))}</div><div class="code">${k}</div><div class="muted" style="font-size:13px">امسح الرمز. احتفظ بالبطاقة، فهي مفتاحك طوال المسار.</div></div>`}
 function trCards(r,c){
  const cards=S.tr.dash.cards;const ex=cards.filter(x=>x.extra);
  return `<div class="card" style="margin-bottom:14px"><b>${cards.length} بطاقة لـ${h(c.name)}</b><p class="muted">لون الحد يميز المجموعة${ex.length?`، ومنها ${ex.length} بطاقة إضافية`:''}.</p>
@@ -770,15 +771,15 @@ async function screenLoad(){
 const SCW0={compass:'إجابات البوصلة',peer:'اللحظة الأولى: فائدة لتقويم الأقران في تخصصك',doc:'اللحظة الثانية: كيف سيوثق طلابك تعلمهم الأسبوع القادم؟'};
 function scWallsHtml(){const W=S.scWalls||[];if(!W.length)return '';const SCW=Object.assign({},SCW0,PACKS[PK].SCW||{});
  if(W.length===1)return W[0].list.length?`<div class="wall" style="margin-top:28px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">${W[0].list.map(w=>`<div class="note">${h(w.body)}</div>`).join('')}</div>`:'';
- return `<div class="scsplit">${W.map((x,i)=>`<section class="scpane p${i}"><h2><span class="num">${i+1}</span>${SCW[x.k]}<span class="cnt">${x.list.length}</span></h2><div class="wall">${x.list.length?x.list.map(w=>`<div class="note">${h(w.body)}</div>`).join(''):'<p style="color:#b9dedb">لا مشاركات بعد</p>'}</div></section>`).join('')}</div>`}
+ return `<div class="scsplit">${W.map((x,i)=>`<section class="scpane p${i}"><h2><span class="num">${i+1}</span>${SCW[x.k]}<span class="cnt">${x.list.length}</span></h2><div class="wall">${x.list.length?x.list.map(w=>`<div class="note">${h(w.body)}</div>`).join(''):'<p style="color:#b7c6df">لا مشاركات بعد</p>'}</div></section>`).join('')}</div>`}
 function screen(){
  const D=S.tr.dash;if(!D)return;const a=actBy(S.live);const r=rosterRows();const nGoals=r.filter(x=>x.d.goal&&x.d.goal.final).length;
  app.innerHTML=`<div class="screen"><div class="row sp">${LOGO}<span class="chip">${h(D.cohort.name)}</span></div>
- <div style="margin-top:30px" class="row sp"><div><p style="color:#b9dedb">${PACK.short}</p><h1>${h(a.t)}</h1><p style="color:#cfe9e6;font-size:20px">${h(a.d)}</p></div><span class="tmr" data-left>${fmt(left())}</span></div>
+ <div style="margin-top:30px" class="row sp"><div><p style="color:#b7c6df">${PACK.short}</p><h1>${h(a.t)}</h1><p style="color:#c9d6ea;font-size:20px">${h(a.d)}</p></div><span class="tmr" data-left>${fmt(left())}</span></div>
  ${PACKS[PK].screenTop?PACKS[PK].screenTop(a,r):''}${scWallsHtml()}${PACKS[PK].screenExtra?PACKS[PK].screenExtra(a,r):''}
  ${a.id==='goal'||a.id==='pgoal'?`<div class="card" style="margin-top:28px;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:#fff"><h2>${nGoals} من ${r.length} اعتمدوا أهدافهم</h2><div class="bar" style="margin-top:12px;background:rgba(255,255,255,.2)"><span style="width:${r.length?nGoals/r.length*100:0}%;background:#f2785c"></span></div></div>`:''}
  ${a.id==='task'?`<div class="reflect" style="margin-top:28px;background:rgba(255,255,255,.08)"><p>قبل أن تغادر: اشرح خطتك لزميلك في 30 ثانية.</p></div>`:''}
- <p style="margin-top:40px;color:#b9dedb">للدخول: امسح رمز بطاقتك أو افتح ${h(location.host+location.pathname)}</p></div>`;
+ <p style="margin-top:40px;color:#b7c6df">للدخول: امسح رمز بطاقتك أو افتح ${h(location.host+location.pathname)}</p></div>`;
 }
 
 /* ===== التفاعل ===== */
@@ -1099,7 +1100,7 @@ function tplTextPK(){
 }
 function tplDocPK(){
  const t=S.d.task,o=S.obs2;const stu=t.stu.filter(s=>s.p);const p=s=>`<p>${h(s)}</p>`;const sp='<p>&nbsp;</p><p>&nbsp;</p>';
- return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:Arial;direction:rtl;font-size:12pt}h1{font-size:16pt;color:#0f4c55}h2{font-size:13pt;color:#0f4c55;margin-top:16pt}.g{color:#666;font-size:10pt}td,th{border:1px solid #bbb;padding:5pt;vertical-align:top;font-size:11pt}th{background:#e6f3f2}</style></head><body dir="rtl"><h1>تقرير مهمة التأمل والتعلم</h1>${p(PK2.name)}${p('المعلم: '+S.me.name)}${p('هدفي الشخصي: '+(S.d.goal.text||''))}${p('الحصة: '+t.cls+' - '+t.date)}
+ return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:Arial;direction:rtl;font-size:12pt}h1{font-size:16pt;color:#172951}h2{font-size:13pt;color:#172951;margin-top:16pt}.g{color:#666;font-size:10pt}td,th{border:1px solid #bbb;padding:5pt;vertical-align:top;font-size:11pt}th{background:#e0f2f3}</style></head><body dir="rtl"><h1>تقرير مهمة التأمل والتعلم</h1>${p(PK2.name)}${p('المعلم: '+S.me.name)}${p('هدفي الشخصي: '+(S.d.goal.text||''))}${p('الحصة: '+t.cls+' - '+t.date)}
  <h2>الجزء الأول: خريطة التفاعل</h2><p class="g">رموز فقط، دون أسماء حقيقية أو معلومات شخصية. ملاحظة وتعرّف، لا تشخيص ولا تصنيف.</p>
  <table style="border-collapse:collapse;width:100%"><tr><th>الطالب</th><th>كيف يشارك عادة؟</th><th>ما يدعم تفاعله أو يعيقه</th><th>نوع التحدي</th></tr>${(stu.length?stu:[{k:'أ',p:''},{k:'ب',p:''},{k:'ج',p:''}]).map((s,i)=>{const x=o['abcd'[i]]||{};return `<tr><td>(${h(s.k)}) ${h(s.p)}</td><td>${h(x.how)}</td><td>${h(x.sup)}</td><td>${h(x.ch)}</td></tr>`}).join('')}</table>
  <h2>الجزء الثاني: الاستراتيجيات وإجراءات المعلم</h2>${p('الاستراتيجية: '+t.us.join('، '))}<table style="border-collapse:collapse;width:100%"><tr><th>من خدمت؟ وكيف؟</th><td>${h(o.st.help)}</td></tr><tr><th>من لم تخدم بالقدر نفسه؟ ولماذا؟</th><td>${h(o.st.not)}</td></tr><tr><th>كيف أعدّلها؟</th><td>${h(o.st.adapt)}</td></tr></table>
@@ -1250,7 +1251,7 @@ function pkScreenTop(a,r){
 }
 function pkScreenExtra(a){
  const X=S.scExtra;if(!X||X.act!==a.id)return '';const F=roomFields(a.id);
- let L=X.rooms;if(a.id==='plan'){const sp=S.tr.dash.cohort.spot||[];L=L.filter(x=>sp.includes(x.id));if(!L.length)return '<p style="color:#b9dedb;margin-top:28px;font-size:20px">ستظهر هنا الخطط التي يختارها المدرب للنقاش.</p>'}
+ let L=X.rooms;if(a.id==='plan'){const sp=S.tr.dash.cohort.spot||[];L=L.filter(x=>sp.includes(x.id));if(!L.length)return '<p style="color:#b7c6df;margin-top:28px;font-size:20px">ستظهر هنا الخطط التي يختارها المدرب للنقاش.</p>'}
  else L=L.filter(x=>x.members.length);
  return `<div class="scrooms">${L.map(x=>`<section class="scpane"><h2>${x.kind==='pair'?x.members.map(m=>h(m.name.split(' ')[0])).join(' و'):'غرفة '+h(x.label)}</h2>${F.map(([k,l])=>(x.card[k]||'').trim()?`<p><small>${l}</small><br>${h(x.card[k])}</p>`:'').join('')}</section>`).join('')}</div>`;
 }
