@@ -187,6 +187,23 @@ textarea{min-height:96px;resize:vertical}
 .wa b{display:block}
 .wa small{color:#2f6b47}
 @media (prefers-color-scheme:dark){.wa{background:#0f2f1e;color:#bff1d2}.wa small{color:#9fd8b5}}
+
+.rate{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.rate button{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-family:"Readex Pro";font-size:18px;color:var(--ink)}
+.rate button.on{background:var(--lagoon);border-color:var(--lagoon);color:#fff}
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:10px}
+.roombtn{display:grid;gap:2px;text-align:start;padding:12px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.roombtn small{color:var(--soft);font-size:12px;line-height:1.4}
+.roombtn:hover{border-color:var(--lagoon)}
+.roomcard{display:block}
+.chat{max-height:240px;overflow:auto;display:grid;gap:6px;margin-top:8px;padding:2px}
+.msg{background:var(--surf);border-radius:12px;padding:8px 10px;max-width:85%;justify-self:start;font-size:15px}
+.msg small{display:block;color:var(--soft);font-size:11px}
+.msg.me{justify-self:end;background:var(--lagoonbg)}
+.trrooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.scrooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;margin-top:28px}
+.scrooms .scpane p{color:#fff;font-size:18px;margin:6px 0}
+.scrooms .scpane small{color:#b9dedb;font-size:14px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 </head>
@@ -194,13 +211,13 @@ textarea{min-height:96px;resize:vertical}
 <div id="app"></div>
 <div id="print"></div>
 <script>
-const PACK={id:'al',name:'تطوير مهارات التعلم النشط بثقة',short:'التعلم النشط'};
+let PACK={id:'al',name:'تطوير مهارات التعلم النشط بثقة',short:'التعلم النشط'};
 const COHORTS_DEFAULT=[
  {id:1,name:'المجموعة الأولى',date:'الإثنين 30 نوفمبر',color:'#2a9d99'},
  {id:2,name:'المجموعة الثانية',date:'الثلاثاء 1 ديسمبر',color:'#e0563a'},
  {id:3,name:'المجموعة الثالثة',date:'الأربعاء 2 ديسمبر',color:'#6b5bd6'},
  {id:4,name:'المجموعة الرابعة',date:'الخميس 3 ديسمبر',color:'#c48a00'}];
-const ACTS=[
+let ACTS=[
  {id:'nomu',t:'في نمو أولاً',min:30,mode:'فردي',d:'دليل الحقيبة، التقويم القبلي، واستبانة TALIS'},
  {id:'compass',t:'بوصلة اليوم',min:5,mode:'فردي ثم ثنائي',d:'ماذا يحدث في صفك فعلاً؟'},
  {id:'cycle',t:'دورة التعلم النشط',min:20,mode:'فردي',d:'من أين ينطلق كل مدخل؟'},
@@ -210,7 +227,7 @@ const ACTS=[
  {id:'gallery',t:'جولة العروض',min:15,mode:'الجميع',d:'نجمتان وأمنية على أدوات زملائك'},
  {id:'goal',t:'من البوصلة إلى الهدف',min:15,mode:'فردي ثم ثنائي',d:'صُغ هدفك الشخصي خطوة بخطوة'},
  {id:'task',t:'مهمة التأمل: افهمها وخطّط لها',min:15,mode:'فردي ثم ثنائي',d:'اخرج من القاعة وخطتك جاهزة'}];
-const CONCEPTS=['التعلم القائم على الاستقصاء','التعلم القائم على حل المشكلات','التعلم القائم على المشاريع','نجمتان وأمنية','إجراء التوقف المؤقت','جولة العروض','تحليل سلالم التقدير','جداول الإيجابيات والسلبيات','التقويم الذاتي بسلم تقدير','توثيق التعلم (صور، سجلات، بطاقات خروج)','التدوين التعاوني'];
+let CONCEPTS=['التعلم القائم على الاستقصاء','التعلم القائم على حل المشكلات','التعلم القائم على المشاريع','نجمتان وأمنية','إجراء التوقف المؤقت','جولة العروض','تحليل سلالم التقدير','جداول الإيجابيات والسلبيات','التقويم الذاتي بسلم تقدير','توثيق التعلم (صور، سجلات، بطاقات خروج)','التدوين التعاوني'];
 const STRATS=[
  ['تحليل سلالم التقدير','يحلل الطلاب في أزواج نموذج عمل سابق بالسلم نفسه الذي سيُقوَّمون به، فيفهمون معنى الجودة قبل أن يبدؤوا.'],
  ['إجراء التوقف المؤقت','بعد نحو ربع ساعة من الشرح تتوقف دقيقتين، ويقارن الطلاب ملاحظاتهم في أزواج.'],
@@ -222,13 +239,13 @@ const STRATS=[
 const CRIT=['طرحت سؤالاً أو أكثر أثناء العمل','شاركت فكرة مع مجموعتي','استمعت لأفكار زملائي','استخدمت ملاحظات زملائي لتحسين عملي','أستطيع أن أشرح كيف وصلت إلى النتيجة','كان منتجي النهائي واضحاً ومكتملاً'];
 const SCALES={yn:['نعم','ليس بعد'],three:['نعم','أحياناً','ليس بعد'],lvl:['أبدأ','أتقدم','أتقنت']};
 const SCALEN={yn:'نعم / ليس بعد',three:'نعم / أحياناً / ليس بعد',lvl:'أبدأ / أتقدم / أتقنت'};
-const CHALL=['طلابي ينتظرون مني أن أحكم على جودة عملهم','المشاركة محصورة في عدد قليل من الطلاب','العمل الجماعي يتحول إلى فوضى أو اتكالية','لا أعرف ما تعلّمه الطلاب فعلاً إلا في الاختبار','الطلاب يستمعون أكثر مما يفكرون'];
-const EVID=['تعليقات الطلاب على الأداة','ملاحظاتي في بطاقة الملاحظة','صور من أعمال الطلاب','بطاقات الخروج','عدد الطلاب المشاركين قبل التجربة وبعدها'];
-const STORY={
+let CHALL=['طلابي ينتظرون مني أن أحكم على جودة عملهم','المشاركة محصورة في عدد قليل من الطلاب','العمل الجماعي يتحول إلى فوضى أو اتكالية','لا أعرف ما تعلّمه الطلاب فعلاً إلا في الاختبار','الطلاب يستمعون أكثر مما يفكرون'];
+let EVID=['تعليقات الطلاب على الأداة','ملاحظاتي في بطاقة الملاحظة','صور من أعمال الطلاب','بطاقات الخروج','عدد الطلاب المشاركين قبل التجربة وبعدها'];
+let STORY={
  ar:{s:'اللغة العربية',who:'أ. ماجد، الصف الخامس، التعبير الكتابي',days:['اختار حصة التعبير يوم الثلاثاء، وطبع أداته: ثلاثة معايير بلغة الطلاب ومقياس «نعم / ليس بعد».','قبل التسليم قرأ الطلاب فقراتهم وقوّموها بالأداة، ثم عدّلوا ما رأوه ناقصاً.','دوّن على بطاقة الملاحظة: أحد عشر طالباً عدّلوا فقراتهم، وطالبان سألا عن معنى «مكتمل».','صوّر ثلاث فقرات قبل التعديل وبعده، وكتب أن معيار «مكتمل» يحتاج مثالاً.','كتب تقريره في صفحة ونصف وأرفق الصور، ثم رفعه في نمو.']},
  math:{s:'الرياضيات',who:'أ. سعد، الأول المتوسط، المسائل اللفظية',days:['اختار حصة حل المسائل يوم الأحد، وجهّز نشاط «نجمتان وأمنية» بين الأزواج.','حل الطلاب مسألة، ثم تبادلوا الحلول وكتبوا نجمتين وأمنية على ورقة لاصقة.','لاحظ أن أغلب الأمنيات كانت عامة مثل «رتّب أكثر»، فكتب ذلك في بطاقته.','في الحصة التالية عرض مثالاً لأمنية محددة، فتحسنت التعليقات بوضوح.','كتب في تقريره ما الذي فاجأه، وما الذي سيغيّره في المرة القادمة.']},
  sci:{s:'العلوم',who:'أ. فهد، الصف السادس، تجربة الذوبان',days:['اختار حصة المختبر يوم الإثنين، وأضاف لأداته معيار «أستطيع أن أشرح كيف وصلت للنتيجة».','وثّقت كل مجموعة مراحل التجربة بصورتين وسجل قصير.','قوّم الطلاب عملهم بالأداة، وكتب كل منهم جملة عن أصعب خطوة.','قارن بين السجلات فوجد أن مجموعتين لم تفسرا النتيجة، فدوّن ذلك.','ربط في تقريره ما رآه بالتقويم التكويني واستقلالية المتعلم، ثم رفعه في نمو.']}};
-const FAC={
+let FAC={
  nomu:{g:'الترحيب، وتعريف المتدربين بالحقيبة، وتقويم معرفتهم القبلية.',s:['رحّب بالمتدربين وعرّف بنفسك وبخبرتك باختصار.','اعرض مراحل الحقيبة: 3 ساعات حضورية، ثم ساعتان عن بعد، ثم 4 ساعات للمهمة في المدرسة، ثم ساعة متزامنة.','وجّههم لفتح نمو: دليل الحقيبة، ثم التقويم القبلي، ثم استبانة TALIS.'],t:'تعرّف على أسماء المتدربين قبل نهاية الجلسة، فهذا يرفع الثقة والتفاعل.'},
  compass:{g:'تنشيط المعرفة السابقة واستثارة النموذج العقلي عن التعلم النشط.',s:['اعرض السؤال على الشاشة وامنحهم دقيقة صامتة للكتابة.','اطلب من كل متدرب مشاركة زميله ما كتب.','اعرض الجدار، وأبرز أن عناصر التعلم النشط موجودة في صفوفهم أصلاً.'],t:'لا تعلّق على الإجابات بالتقييم. سيعودون إليها في الختام.'},
  cycle:{g:'فهم دورة التعلم النشط والتمييز بين الاستقصاء وحل المشكلات والمشاريع.',s:['اشرح مراحل الدورة الثلاث: التخطيط، ثم التنفيذ، ثم التقويم الذاتي، وأنها حلقة لا خط مستقيم.','وضّح دور المعلم والطالب في كل مرحلة.','اطلب منهم مطابقة نقطة انطلاق كل مدخل، ثم ناقش الإجابات.'],t:'الفرق الجوهري بين المداخل الثلاثة في نقطة الانطلاق: سؤال، أو مشكلة، أو مشروع.'},
@@ -238,12 +255,12 @@ const FAC={
  gallery:{g:'التعلم من أدوات الزملاء وتقديم تغذية راجعة بنّاءة.',s:['يتجول المتدربون بين أدوات زملائهم.','يتركون نجمتين وأمنية على كل أداة.','يقرأ كل متدرب الملاحظات على أداته، ويحدد فكرة يحتفظ بها وأخرى يحسّنها.'],t:'ركّزهم على ثلاثة أمور: وضوح المعايير، ولغة تناسب الطلاب، وسهولة التطبيق.'},
  goal:{g:'صياغة هدف شخصي محدد ومرتبط بالحقيبة.',s:['يعود المتدرب إلى إجابته في البوصلة، ويكتب ما تغيّر في تصوره.','يصوغ هدفه بالمُعين في ست خطوات.','يعرض هدفه على زميله ليراجعه بثلاثة أسئلة.'],t:'تابع الأهداف لحظياً من تبويب «الأهداف»، وأرسل ملاحظة لمن يحتاج تحسيناً قبل أن يغادر.'},
  task:{g:'فهم مهمة التأمل والخروج بخطة تنفيذ واضحة.',s:['اعرض المهمة في جملة واحدة، ثم بطاقة «ما هي وما ليست».','يقرأ المتدربون مثالاً لمعلم نفّذها في مادتهم.','يكملون بطاقة الخطة، ثم يشرحونها لزميل في 30 ثانية.'],t:'المهلة خمسة أيام دراسية، والرفع في نمو. ذكّرهم أن الإخفاق في التجربة مقبول.'}};
-const TQ=[['لماذا اخترت هذا الهدف؟ وكيف يرتبط بفكرة من الحقيبة؟','المواءمة مع الأهداف'],['ماذا فعلت في الحصة؟ وكيف قدّمت الأداة لطلابك؟','وصف المهمة'],['ماذا رأيت وسمعت؟ اذكر أدلتك.','جمع الأدلة'],['إلى أي حد تحقق هدفك؟ ولماذا تقول ذلك؟','التقويم الذاتي في ضوء الأدلة'],['ما الذي نجح وما الذي لم ينجح، ولماذا؟ وما علاقته بمفاهيم الحقيبة مثل التقويم التكويني واستقلالية المتعلم؟','التأمل النقدي'],['ماذا ستغيّر في المرة القادمة؟','الخطوات التالية']];
-const SHORT={nomu:'نمو',compass:'البوصلة',cycle:'الدورة',notes:'التدوين',strat:'الاستراتيجيات',tool:'الأداة',gallery:'جولة العروض',goal:'الهدف',task:'المهمة'};
+let TQ=[['لماذا اخترت هذا الهدف؟ وكيف يرتبط بفكرة من الحقيبة؟','المواءمة مع الأهداف'],['ماذا فعلت في الحصة؟ وكيف قدّمت الأداة لطلابك؟','وصف المهمة'],['ماذا رأيت وسمعت؟ اذكر أدلتك.','جمع الأدلة'],['إلى أي حد تحقق هدفك؟ ولماذا تقول ذلك؟','التقويم الذاتي في ضوء الأدلة'],['ما الذي نجح وما الذي لم ينجح، ولماذا؟ وما علاقته بمفاهيم الحقيبة مثل التقويم التكويني واستقلالية المتعلم؟','التأمل النقدي'],['ماذا ستغيّر في المرة القادمة؟','الخطوات التالية']];
+let SHORT={nomu:'نمو',compass:'البوصلة',cycle:'الدورة',notes:'التدوين',strat:'الاستراتيجيات',tool:'الأداة',gallery:'جولة العروض',goal:'الهدف',task:'المهمة'};
 
 /* ===== الاتصال بقاعدة البيانات ===== */
 const CFG={url:'https://voqwmghwpfmdkftsdagr.supabase.co',key:'sb_publishable_Nf9s57zxPNV9o_O_iYsGXQ_3w6qY-B4'};
-const PK=PACK.id;
+let PK=PACK.id;
 async function rpc(fn,args){
  const r=await fetch(CFG.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:CFG.key,'Content-Type':'application/json'},body:JSON.stringify(args||{})});
  const t=await r.text();if(!r.ok)throw new Error(t||r.status);return t?JSON.parse(t):null;
@@ -252,7 +269,10 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 
 const app=document.getElementById('app');
 const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const actBy=id=>ACTS.find(a=>a.id===id)||ACTS[0];
+const allActs=()=>Object.values(PACKS).flatMap(p=>p.ACTS);
+const packOf=id=>(Object.keys(PACKS).find(k=>PACKS[k].ACTS.some(a=>a.id===id)))||PK;
+const actBy=id=>allActs().find(a=>a.id===id)||ACTS[0];
+const facOf=id=>(PACKS[packOf(id)].FAC||{})[id]||{g:'',s:[],t:''};
 const toast=m=>{document.querySelectorAll('.toast').forEach(x=>x.remove());const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)};
 const typing=()=>{const a=document.activeElement;return a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)};
 const fmt=ms=>{const s=Math.ceil(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
@@ -270,23 +290,29 @@ const ICON={
 const foot=()=>`<div class="foot">منصة تأمل: أداة تدريبية داعمة من إعداد ${h(S.trainer||'د. عبدالله البقيلي')}</div>`;
 
 /* ===== الحالة ===== */
-const blank=()=>({done:{},nomu:{},basket:[],compass:{txt:'',share:true,sent:false,after:'',pid:null},cycle:{a:{},checked:false},
+const blankAL=()=>({done:{},nomu:{},basket:[],compass:{txt:'',share:true,sent:false,after:'',pid:null},cycle:{a:{},checked:false},
  notes:{mine:'',sent:false,verdict:'',q:'',qsent:false},tool:{task:'',type:'',crit:[],custom:'',customs:['','',''],scale:'three',peer:'',pub:false},keep:'',improve:'',
  goal:{st:0,challenge:'',concept:'',cls:'',change:'',evidence:'',text:'',peer:{},final:false},
  task:{story:'ar',cls:'',date:'',ev:[],teach:false,ready:false,check:{},status:'لم يخطط'},g:{posts:0,given:[]},badges:[]});
-const S={mode:'teacher',tv:'loading',act:null,me:null,d:blank(),obs:LS.get('taamul-obs',{did:'',said:'',surp:''}),
+const blank=()=>PACKS[PK].blank();
+const S={mode:'teacher',tv:'loading',act:null,me:null,d:{},data:{},obs:LS.get('taamul-obs',{did:'',said:'',surp:''}),
  live:'nomu',timerEnd:null,note:null,editing:{},gal:null,recv:null,
- trainer:'',confirm:null,tr:{key:LS.get('taamul-trkey',''),cohort:LS.get('taamul-trcoh',1),tab:'session',dash:null,filter:'all',sort:'name',add:5,lastGen:[],log:null,ed:null,mv:null}};
+ trainer:'',confirm:null,tr:{pack:LS.get('taamul-trpack','pk'),key:LS.get('taamul-trkey',''),cohort:LS.get('taamul-trcoh',1),tab:'session',dash:null,filter:'all',sort:'name',add:5,lastGen:[],log:null,ed:null,mv:null}};
 
 /* ===== حفظ تقدم المعلم ===== */
 let saveT=null,saving=false;
-function save(){if(!S.me)return;checkBadges();LS.set('taamul-d-'+S.me.code,S.d);clearTimeout(saveT);saveT=setTimeout(push,700)}
-async function push(){if(saving){save();return}saving=true;try{await rpc('t_save',{p_code:S.me.code,p_pack:PK,p_data:S.d});setNet(true)}catch(e){setNet(false);clearTimeout(saveT);saveT=setTimeout(push,5000)}saving=false}
-function saveNow(){if(!S.me)return;checkBadges();LS.set('taamul-d-'+S.me.code,S.d);clearTimeout(saveT);return push()}
+const dirty=new Set();
+const lsKey=pk=>'taamul-d-'+S.me.code+(pk==='al'?'':'-'+pk);
+function save(){if(!S.me)return;checkBadges();S.data[PK]=S.d;LS.set(lsKey(PK),S.d);dirty.add(PK);clearTimeout(saveT);saveT=setTimeout(push,700)}
+async function push(){if(saving){clearTimeout(saveT);saveT=setTimeout(push,400);return}saving=true;const list=[...dirty];dirty.clear();
+ try{for(const pk of list)await rpc('t_save',{p_code:S.me.code,p_pack:pk,p_data:S.data[pk]});setNet(true)}catch(e){list.forEach(x=>dirty.add(x));setNet(false);clearTimeout(saveT);saveT=setTimeout(push,5000)}saving=false}
+function saveNow(){if(!S.me)return;checkBadges();S.data[PK]=S.d;LS.set(lsKey(PK),S.d);dirty.add(PK);clearTimeout(saveT);return push()}
+function setPack(id){const c=PACKS[id];if(!c)return;PK=id;PACK=c.PACK;ACTS=c.ACTS;CONCEPTS=c.CONCEPTS;CHALL=c.CHALL;EVID=c.EVID;STORY=c.STORY;FAC=c.FAC;TQ=c.TQ;SHORT=c.SHORT;BADGES=c.BADGES;
+ if(S.mode==='teacher'&&S.me){if(!S.data[id])S.data[id]=blank();S.d=S.data[id];LS.set('taamul-pack',id)}}
 function setNet(ok){const n=document.getElementById('net');if(n)n.hidden=ok}
 
 /* ===== النجوم والشارات ===== */
-const BADGES=[
+let BADGES=[
  {id:'start',i:'🧭',n:'المبادر',d:'أرسلت إجابتك في البوصلة',ok:d=>d.compass.sent},
  {id:'collect',i:'🧺',n:'جامع الأفكار',d:'جمعت ثلاث أفكار في سلتك',ok:d=>d.basket.length>=3},
  {id:'voice',i:'💬',n:'صوت المجموعة',d:'شاركت على الجدار مرتين',ok:d=>(d.g.posts||0)>=2},
@@ -295,7 +321,7 @@ const BADGES=[
  {id:'goal',i:'🎯',n:'صاحب الهدف',d:'اعتمدت هدفاً مكتمل الجودة',ok:d=>!!d.goal.final&&quality(d.goal).score===3},
  {id:'all',i:'🏁',n:'المنجز',d:'أنجزت كل أنشطة الجلسة',ok:d=>ACTS.every(a=>d.done[a.id])},
  {id:'impact',i:'🌱',n:'صاحب الأثر',d:'رفعت تقرير مهمة التأمل',ok:d=>d.task.status==='سلّم'}];
-function stars(d){d=d||S.d;const g=d.g||{};return ACTS.filter(a=>d.done&&d.done[a.id]).length+Math.min(g.posts||0,5)+(g.given||[]).length+(d.goal&&d.goal.final?2:0)+(d.task&&d.task.status==='سلّم'?3:0)}
+function stars(d){d=d||S.d;const g=d.g||{};return ACTS.filter(a=>d.done&&d.done[a.id]).length+Math.min(g.posts||0,5)+(g.given||[]).length+Math.min((g.msgs||0)+(g.edits||0),5)+(d.goal&&d.goal.final?2:0)+(d.task&&d.task.status==='سلّم'?3:0)}
 function earned(d){d=d||S.d;try{return BADGES.filter(b=>b.ok(d))}catch(e){return []}}
 function checkBadges(){const now=earned().map(b=>b.id);const fresh=now.filter(x=>!S.d.badges.includes(x));S.d.badges=now;
  if(fresh.length){const b=BADGES.find(x=>x.id===fresh[fresh.length-1]);setTimeout(()=>celebrate(b),60)}}
@@ -306,7 +332,7 @@ const badgeHtml=(b,on)=>`<div class="bdg ${on?'on':''}"><span class="bi">${b.i}<
 /* ===== جودة الهدف ===== */
 function quality(g){
  const t=(g.text||'').trim();
- const pack=!!g.concept||/سلم|نجمتان|التوقف|توثيق|جولة|استقصاء|مشروع|مشكلة|تقويم ذاتي|تقويم الأقران|التدوين/.test(t);
+ const pack=!!g.concept||(PACKS[PK].KW||/سلم|نجمتان|التوقف|توثيق|جولة|استقصاء|مشروع|مشكلة|تقويم ذاتي|تقويم الأقران|التدوين/).test(t);
  const where=!!(g.cls&&g.cls.trim())||/حصة|الصف|المتوسط|الثانوي|الابتدائي/.test(t);
  const ev=!!(g.evidence&&g.evidence.trim())||/سأعرف|عندما|سأقارن|من جودة|من خلال/.test(t);
  return {pack,where,ev,score:[pack,where,ev].filter(Boolean).length,empty:!t};
@@ -316,6 +342,7 @@ function goalSentence(g){
  if(!g.cls&&!g.concept&&!g.change)return '';
  return `في ${g.cls||'…'}، سأجرّب ${g.concept?'«'+g.concept+'»':'…'}${g.change?' بأن '+g.change:''}${g.challenge?' لأعالج أن '+g.challenge:''}، وسأعرف أنه نجح من خلال ${g.evidence||'…'}.`;
 }
+const GID=()=>PK==='pk'?'pgoal':'goal';
 const inBasket=c=>S.d.basket.includes(c);
 const basketBtn=c=>`<button class="btn sm ${inBasket(c)?'on':''}" data-bk="${h(c)}">${inBasket(c)?'في سلتي ✓':'+ أضف لسلتي'}</button>`;
 
@@ -337,13 +364,13 @@ function teacher(){
  else if(S.tv==='act')body=actView();
  else if(S.tv==='basket')body=basketView();
  else if(S.tv==='goalv')body=myGoalView();
- else if(S.tv==='mytask')body=myTaskView();
+ else if(S.tv==='mytask')body=(PACKS[PK].myTask||myTaskView)();
  else if(S.tv==='me')body=meView();
  const tab=(v,ic,l,b)=>`<button class="${S.tv===v||(v==='paths'&&['home','act'].includes(S.tv))?'on':''}" data-tv="${v}">${ICON[ic]}${l}${b?`<span class="badge">${b}</span>`:''}</button>`;
  app.innerHTML=`<div id="lb">${liveBar()}</div><div id="net" class="proto" hidden>لا يوجد اتصال الآن. ما تكتبه محفوظ على جهازك وسيُرسل تلقائياً.</div>`+body+foot()+`<nav class="nav">${tab('paths','home','الرئيسية')}${tab('basket','bk','سلتي',S.d.basket.length||'')}${tab('goalv','goal','هدفي')}${tab('mytask','task','مهمتي')}${tab('me','me','ملفي')}</nav>`;
  afterRender();
 }
-function liveBar(){return S.live&&!(S.tv==='act'&&S.act===S.live)&&S.tv!=='mytask'&&S.tv!=='me'?`<div class="live-bar"><span>المدرب الآن في: <b>${h(actBy(S.live).t)}</b></span><button class="btn sm" data-open="${S.live}">انتقل</button></div>`:''}
+function liveBar(){const op=packOf(S.live);const ord=Object.keys(PACKS);if(op!==PK&&ord.indexOf(op)<ord.indexOf(PK))return '';return S.live&&!(S.tv==='act'&&S.act===S.live)&&S.tv!=='mytask'&&S.tv!=='me'&&S.tv!=='paths'?`<div class="live-bar"><span>المدرب الآن في: <b>${h(actBy(S.live).t)}</b>${op!==PK?` <small>(${h(PACKS[op].PACK.short)})</small>`:''}</span><button class="btn sm" data-open="${S.live}">انتقل</button></div>`:''}
 function scanView(err){
  app.innerHTML=`<div class="band">${RIP}<div class="wrap"><div class="top">${LOGO}</div><div class="hero"><h1>أهلاً بك</h1><p>امسح رمز QR في بطاقتك بكاميرا الجوال، أو اكتب الرمز المطبوع تحته.</p></div></div></div>
  <div class="wrap stack" style="padding-block:22px"><div class="card"><label for="code">رمز البطاقة</label><input id="code" type="text" dir="ltr" maxlength="6" autocomplete="off" autocapitalize="characters" style="font-family:'Readex Pro';font-size:24px;letter-spacing:.2em;text-align:center"><p class="muted" id="scanerr">${err||'خمسة أحرف وأرقام مطبوعة على بطاقتك.'}</p><button class="btn pri" style="width:100%" data-scan>دخول</button></div></div>${foot()}`;
@@ -356,19 +383,19 @@ function welcomeView(){
 }
 const PROGS=[
  {id:'al',n:'تطوير مهارات التعلم النشط بثقة',d:'30 نوفمبر – 3 ديسمبر',open:true},
- {id:'pk',n:'المعرفة التربوية المتكاملة',d:'قرابة 14 – 17 ديسمبر',open:false},
+ {id:'pk',n:'المعرفة التربوية المتكاملة',d:'قرابة 14 – 17 ديسمبر',open:true},
  {id:'cd',n:'التصميم التعاوني وأشكال التدريس التشاركي',d:'قرابة 28 – 31 ديسمبر',open:false}];
-function progOf(id){if(id!==PK)return 0;return Math.round(ACTS.filter(a=>S.d.done[a.id]).length/ACTS.length*100)}
+function progOf(id){const d=S.data[id],c=PACKS[id];if(!d||!c)return 0;return Math.round(c.ACTS.filter(a=>d.done&&d.done[a.id]).length/c.ACTS.length*100)}
 function ring(p,col){const r=26,c=2*Math.PI*r;return `<svg viewBox="0 0 64 64" width="72" height="72" aria-hidden="true"><circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="32" cy="32" r="${r}" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${c*p/100} ${c}" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)" font-family="Readex Pro">${p}%</text></svg>`}
 function pathsView(){
  const first=(S.me.name||'').split(' ')[0];const tot=Math.round(PROGS.reduce((a,p)=>a+progOf(p.id),0)/PROGS.length);
  return `<div class="band">${RIP}<div class="wrap"><div class="top">${LOGO}<span class="chip">${h(S.me.cohort_name)}</span></div><div class="hero"><h1>برامجي يا أ. ${h(first)}</h1><p>مسارك ثلاثة برامج متتالية. اختر البرنامج الذي تريد الدخول إليه.</p>
  <div style="margin-top:14px"><div class="row sp soft" style="font-size:14px"><span>إنجازك في المسار كاملاً</span><b style="color:#fff">${tot}%</b></div><div class="bar" style="background:rgba(255,255,255,.2);margin-top:6px"><span style="width:${tot}%;background:#f2785c"></span></div></div></div></div></div>
  <div class="wrap stack" style="padding-block:18px">${waCard()}${PROGS.map((p,i)=>{const pr=progOf(p.id);
- const goal=p.id===PK&&S.d.goal.final?`<p class="muted" style="margin-top:6px">هدفي: ${h(S.d.goal.text)}</p>`:'';
+ const pd=S.data[p.id];const goal=pd&&pd.goal&&pd.goal.final?`<p class="muted" style="margin-top:6px">هدفي: ${h(pd.goal.text)}</p>`:'';
  const st=p.open?(pr===100?'<span class="chip ok">مكتمل ✓</span>':pr>0?'<span class="chip cor">جارٍ الآن</span>':'<span class="chip">متاح</span>'):'<span class="chip">يُفتح قريباً</span>';
- return `<div class="card white" style="${p.open?'':'opacity:.75'}"><div style="display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center">${ring(pr,p.open?'var(--lagoon)':'var(--line)')}<div><span class="muted">البرنامج ${i+1} · ${p.d}</span><h3>${h(p.n)}</h3><div class="row" style="margin-top:6px">${st}${p.id===PK&&S.d.task.status!=='لم يخطط'?`<span class="chip">مهمة التأمل: ${h(S.d.task.status)}</span>`:''}</div>${goal}</div></div>
- ${p.open?`<button class="btn pri" style="width:100%;margin-top:12px" data-tv="home">${pr>0?'أكمل البرنامج':'ادخل البرنامج'} ←</button>`:'<p class="muted" style="margin-top:10px">يُفتح في موعد جلسته الحضورية، وستجد فيه هدفك السابق لتبني عليه.</p>'}</div>`}).join('')}</div>`;
+ return `<div class="card white" style="${p.open?'':'opacity:.75'}"><div style="display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center">${ring(pr,p.open?'var(--lagoon)':'var(--line)')}<div><span class="muted">البرنامج ${i+1} · ${p.d}</span><h3>${h(p.n)}</h3><div class="row" style="margin-top:6px">${st}${pd&&pd.task&&pd.task.status!=='لم يخطط'?`<span class="chip">مهمة التأمل: ${h(pd.task.status)}</span>`:''}</div>${goal}</div></div>
+ ${p.open?`<button class="btn pri" style="width:100%;margin-top:12px" data-prog="${p.id}">${pr>0?'أكمل البرنامج':'ادخل البرنامج'} ←</button>`:'<p class="muted" style="margin-top:10px">يُفتح في موعد جلسته الحضورية، وستجد فيه هدفك السابق لتبني عليه.</p>'}</div>`}).join('')}</div>`;
 }
 function homeView(){
  const done=ACTS.filter(a=>S.d.done[a.id]).length;const first=(S.me.name||'').split(' ')[0];
@@ -397,7 +424,8 @@ function head(a){return `<div class="wrap" style="padding-top:8px"><button class
 const doneBtn=id=>{const d=S.d.done[id];
  return `<div class="card" style="margin:24px 0 8px;display:grid;gap:10px">${d?`<span class="chip ok" style="justify-self:start">أنجزت هذا النشاط ✓</span><button class="btn" style="width:100%" data-tv="home">العودة إلى الجلسة</button>`:
  `<button class="btn pri" style="width:100%" data-next="${id}">أنجزت هذا النشاط ✓</button><p class="muted" style="text-align:center;margin:0">تعود إلى صفحة الجلسة، وتنتقل إلى النشاط التالي متى شئت.</p>`}</div>`};
-function actView(){const a=actBy(S.act);return head(a)+({nomu:aNomu,compass:aCompass,cycle:aCycle,notes:aNotes,strat:aStrat,tool:aTool,gallery:aGallery,goal:aGoal,task:aTask}[a.id])(a)+'</div>'}
+const ACT_R={nomu:aNomu,compass:aCompass,cycle:aCycle,notes:aNotes,strat:aStrat,tool:aTool,gallery:aGallery,goal:aGoal,task:aTask};
+function actView(){const a=actBy(S.act);return head(a)+(ACT_R[a.id]||(()=>''))(a)+'</div>'}
 function aNomu(){
  const it=[['guide','اطلعت على دليل الحقيبة ومخرجاتها'],['pre','أجبت عن التقويم القبلي'],['talis','أجبت عن استبانة TALIS']];
  return `<p>هذه الخطوات رسمية وتتم في حسابك على منصة نمو. افتح نمو، ثم عد إلى هنا وعلّم ما أنجزته.</p><div class="opts">${it.map(([k,t])=>`<button class="opt ${S.d.nomu[k]?'on':''}" data-nomu="${k}"><span class="box">${S.d.nomu[k]?'✓':''}</span><span>${t}</span></button>`).join('')}</div>${doneBtn('nomu')}`;
@@ -490,7 +518,8 @@ function aGoal(){
  const nav=(n,ok=true)=>`<div class="row sp" style="margin-top:16px">${st>0?'<button class="btn" data-gst="-1">السابق</button>':'<span></span>'}<button class="btn pri" data-gst="1" ${ok?'':'disabled'}>${n||'التالي'}</button></div>`;
  const opt=(f,c)=>`<button class="opt ${g[f]===c?'on':''}" data-gset="${f}:${h(c)}"><span class="box">${g[f]===c?'✓':''}</span><span>${h(c)}</span></button>`;
  let b='';
- if(st===0)b=`<h3>من أين بدأت؟</h3><p class="muted">هذا ما كتبته في بوصلة اليوم:</p><div class="reflect"><p>${h(S.d.compass.txt||'لم تكتب في البوصلة بعد. يمكنك العودة إليها من صفحة الجلسة.')}</p></div><label for="ca" style="margin-top:14px">بعد هذه الجلسة، ما الذي تغيّر في تصورك؟</label><textarea id="ca" data-bind="compass.after" placeholder="مثال: أدركت أن طلابي لا يعرفون معايير الجودة، فهم ينتظرون حكمي">${h(S.d.compass.after)}</textarea>${nav()}`;
+ if(st===0&&PACKS[PK].goal0)b=PACKS[PK].goal0(nav);
+ else if(st===0)b=`<h3>من أين بدأت؟</h3><p class="muted">هذا ما كتبته في بوصلة اليوم:</p><div class="reflect"><p>${h(S.d.compass.txt||'لم تكتب في البوصلة بعد. يمكنك العودة إليها من صفحة الجلسة.')}</p></div><label for="ca" style="margin-top:14px">بعد هذه الجلسة، ما الذي تغيّر في تصورك؟</label><textarea id="ca" data-bind="compass.after" placeholder="مثال: أدركت أن طلابي لا يعرفون معايير الجودة، فهم ينتظرون حكمي">${h(S.d.compass.after)}</textarea>${nav()}`;
  if(st===1)b=`<h3>ما التحدي الذي تريد معالجته؟</h3><p class="muted">اختر أقرب تحدٍ لصفك، أو اكتب تحدّيك.</p><div class="opts">${CHALL.map(c=>opt('challenge',c)).join('')}</div><input type="text" id="gch" data-bind="goal.challenge" style="margin-top:10px" placeholder="أو اكتب تحدّيك" value="${CHALL.includes(g.challenge)?'':h(g.challenge)}">${nav('',!!g.challenge)}`;
  if(st===2){const mine=S.d.basket;const rest=CONCEPTS.filter(c=>!mine.includes(c));
  b=`<h3>أي فكرة من الحقيبة ستجربها؟</h3>${mine.length?`<p class="muted">من سلتك</p><div class="opts">${mine.map(c=>opt('concept',c)).join('')}</div>`:'<p class="muted">سلتك فارغة، اختر من أفكار الحقيبة:</p>'}
@@ -502,10 +531,10 @@ function aGoal(){
  <div class="reflect"><p id="gtx">${h(g.text)}</p><p class="mirror" aria-hidden="true">${h(g.text)}</p></div>
  <textarea id="gtxt" data-bind="goal.text" style="margin-top:10px">${h(g.text)}</textarea>
  <div class="row" style="margin-top:8px" id="gq">${qChips(q)}</div>
- <details style="margin-top:12px"><summary class="muted" style="cursor:pointer">أمثلة: هدف ضعيف وهدف قوي</summary><div class="stack" style="margin-top:8px"><div class="ex bad">أطور مهاراتي في التعلم النشط.<br><small class="muted">عام، لا صف ولا فكرة من الحقيبة ولا دليل.</small></div><div class="ex good">في حصة التعبير للصف الخامس سأجرّب سلم تقويم ذاتي بثلاثة معايير، وسأعرف أنه نجح عندما يعدّل نصف الطلاب فقراتهم بناءً عليه.<br><small class="muted">لغة عربية</small></div><div class="ex good">في المسائل اللفظية للأول المتوسط سأستخدم «نجمتان وأمنية» بين الأزواج، وسأعرف أنه نجح من دقة تعليقاتهم المكتوبة.<br><small class="muted">رياضيات</small></div><div class="ex good">في تجربة الذوبان للصف السادس ستوثّق كل مجموعة مراحلها بصورتين وسجل قصير، وسأقارن تفسيراتهم للنتيجة.<br><small class="muted">علوم</small></div></div></details>
+ <details style="margin-top:12px"><summary class="muted" style="cursor:pointer">أمثلة: هدف ضعيف وهدف قوي</summary>${PACKS[PK].goalEx||`<div class="stack" style="margin-top:8px"><div class="ex bad">أطور مهاراتي في التعلم النشط.<br><small class="muted">عام، لا صف ولا فكرة من الحقيبة ولا دليل.</small></div><div class="ex good">في حصة التعبير للصف الخامس سأجرّب سلم تقويم ذاتي بثلاثة معايير، وسأعرف أنه نجح عندما يعدّل نصف الطلاب فقراتهم بناءً عليه.<br><small class="muted">لغة عربية</small></div><div class="ex good">في المسائل اللفظية للأول المتوسط سأستخدم «نجمتان وأمنية» بين الأزواج، وسأعرف أنه نجح من دقة تعليقاتهم المكتوبة.<br><small class="muted">رياضيات</small></div><div class="ex good">في تجربة الذوبان للصف السادس ستوثّق كل مجموعة مراحلها بصورتين وسجل قصير، وسأقارن تفسيراتهم للنتيجة.<br><small class="muted">علوم</small></div></div>`}</details>
  <div class="card" style="margin-top:16px"><b>اعرضه على زميلك (دقيقتان)</b><p class="muted">يجيب زميلك عن ثلاثة أسئلة:</p><div class="opts">${[['a','هل أفهم ماذا سيفعل بالضبط؟'],['b','هل أعرف في أي حصة وصف؟'],['c','هل سيعرف إن نجح؟']].map(([k,t])=>`<button class="opt ${g.peer[k]?'on':''}" data-gpeer="${k}"><span class="box">${g.peer[k]?'✓':''}</span><span>${t}</span></button>`).join('')}</div></div>
  <div class="row" style="margin-top:14px"><button class="btn" data-gst="-1">السابق</button><button class="btn" data-copy="goal">انسخ الهدف لنمو</button><button class="btn pri" data-gfinal>${g.final?'تم اعتماده ✓':'اعتمد هدفي'}</button></div>`}
- return `<p>هدفك يولد من المسافة بين ما بدأت به اليوم وما تعلمته. ست خطوات قصيرة.</p>${steps}<div class="card white">${b}</div>${g.final?doneBtn('goal'):''}`;
+ return `<p>${PACKS[PK].goalIntro||'هدفك يولد من المسافة بين ما بدأت به اليوم وما تعلمته. ست خطوات قصيرة.'}</p>${steps}<div class="card white">${b}</div>${g.final?doneBtn(GID()):''}`;
 }
 function aTask(){
  const t=S.d.task;const st=STORY[t.story];
@@ -525,15 +554,15 @@ function aTask(){
 function basketView(){
  return `<div class="wrap" style="padding-top:18px"><h2>سلتي</h2><p class="muted">الأفكار التي أعجبتك اليوم. منها ستختار فكرة هدفك الشخصي.</p>
  ${S.d.basket.length?`<div class="stack" style="margin-top:12px">${S.d.basket.map(c=>`<div class="card row sp"><b>${h(c)}</b><button class="btn sm" data-bk="${h(c)}">إزالة</button></div>`).join('')}</div>`:'<div class="card" style="margin-top:12px"><p>سلتك فارغة.</p><p class="muted">اضغط «+ أضف لسلتي» عند أي استراتيجية تعجبك أثناء الأنشطة.</p></div>'}
- <button class="btn sec" style="margin-top:16px" data-open="goal">صُغ هدفي من سلتي</button></div>`;
+ <button class="btn sec" style="margin-top:16px" data-open="${GID()}">صُغ هدفي من سلتي</button></div>`;
 }
 function myGoalView(){
  const g=S.d.goal;const q=quality(g);
  return `<div class="wrap" style="padding-top:18px"><h2>هدفي الشخصي</h2><p class="muted">${PACK.name}</p>
  ${g.text?`<div class="reflect" style="margin-top:12px"><p>${h(g.text)}</p><p class="mirror" aria-hidden="true">${h(g.text)}</p></div><div class="row" style="margin-top:8px">${qChips(q)}</div>
  ${S.note?`<div class="card" style="margin-top:12px;border-color:var(--coral)"><b>ملاحظة المدرب</b><p>${h(S.note)}</p></div>`:''}
- <div class="row" style="margin-top:14px"><button class="btn" data-copy="goal">انسخ الهدف لنمو</button><button class="btn" data-open="goal">عدّل</button></div>`:`<div class="card" style="margin-top:12px"><p>لم تصغ هدفك بعد.</p><button class="btn pri" data-open="goal">ابدأ الآن</button></div>`}
- <div class="card" style="margin-top:18px"><b>في الحقيبتين القادمتين</b><p class="muted">سيظهر هنا هدفك في «المعرفة التربوية» ثم «التصميم التعاوني»، وما كتبت أنك ستغيّره، لترى رحلة نموك كاملة.</p></div></div>`;
+ <div class="row" style="margin-top:14px"><button class="btn" data-copy="goal">انسخ الهدف لنمو</button><button class="btn" data-open="${GID()}">عدّل</button></div>`:`<div class="card" style="margin-top:12px"><p>لم تصغ هدفك بعد.</p><button class="btn pri" data-open="${GID()}">ابدأ الآن</button></div>`}
+ <div class="card" style="margin-top:18px"><b>رحلة أهدافي</b><div class="stack" style="margin-top:10px;gap:8px">${PROGS.map(p=>{const d=S.data[p.id];const t=d&&d.goal&&d.goal.text;return `<div class="ex ${t?'good':''}"><small class="muted">${h(p.n)}</small><br>${t?h(t):'<span class="muted">لم يُصغ بعد</span>'}</div>`}).join('')}</div></div></div>`;
 }
 function myTaskView(){
  const t=S.d.task;const o=S.obs;
@@ -566,7 +595,7 @@ function tplDoc(){
  ${TQ.map((q,i)=>`<h2>${i+1}. ${h(q[0])}</h2><p class="g">يقابل في سلم التقدير: ${h(q[1])}</p><p>&nbsp;</p><p>&nbsp;</p>`).join('')}<h2>المرفقات</h2><p class="g">أضف صور أعمال الطلاب أو الأداة هنا.</p></body></html>`;
 }
 function download(){
- const blob=new Blob(['﻿'+tplDoc()],{type:'application/msword'});const a=document.createElement('a');
+ const blob=new Blob(['﻿'+(PACKS[PK].tplDoc||tplDoc)()],{type:'application/msword'});const a=document.createElement('a');
  a.href=URL.createObjectURL(blob);a.download='تقرير-مهمة-التأمل.doc';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
 }
 
@@ -588,6 +617,7 @@ function afterRender(){
  document.querySelectorAll('[data-wl]').forEach(fillWall);
  document.querySelectorAll('[data-peer]').forEach(fillPeer);
  if(S.tv==='act'&&S.act==='gallery')loadGallery();
+ if(PACKS[PK].after){if(S.tv==='act'&&document.getElementById('room'))PACKS[PK].after();else if(typeof stopRoom==='function')stopRoom()}
 }
 
 /* ===== الدخول والمزامنة ===== */
@@ -602,9 +632,11 @@ async function login(code){
  let me=null;try{me=await rpc('t_login',{p_code:code})}catch(e){S.tv='scan';R();document.getElementById('scanerr').textContent='تعذّر الاتصال. تأكد من الإنترنت ثم حاول مجدداً.';return}
  if(!me){LS.del('taamul-code');S.tv='scan';R();document.getElementById('scanerr').textContent='لم نجد هذا الرمز. تأكد منه وحاول مرة أخرى.';return}
  S.me=me;S.trainer=me.trainer||'';LS.set('taamul-code',me.code);
- try{const g=await rpc('t_get',{p_code:me.code,p_pack:PK});const local=LS.get('taamul-d-'+me.code,null);
-  const srv=g&&g.data&&Object.keys(g.data).length?g.data:null;S.d=Object.assign(blank(),srv||local||{});
-  S.live=g.live;S.timerEnd=g.timer_end;S.note=g.note}catch(e){S.d=Object.assign(blank(),LS.get('taamul-d-'+me.code,{}))}
+ for(const pk of Object.keys(PACKS)){const local=LS.get(lsKey(pk),null);
+  try{const g=await rpc('t_get',{p_code:me.code,p_pack:pk});const srv=g&&g.data&&Object.keys(g.data).length?g.data:null;
+   S.data[pk]=Object.assign(PACKS[pk].blank(),srv||local||{});S.live=g.live;S.timerEnd=g.timer_end;if(pk==='al')S.note=g.note}
+  catch(e){S.data[pk]=Object.assign(PACKS[pk].blank(),local||{})}}
+ setPack(LS.get('taamul-pack','pk'));
  S.tv=me.name?'paths':'welcome';R();startTeacherPoll();
 }
 let tPoll=null;
@@ -632,16 +664,17 @@ function rosterRows(){return (S.tr.dash.cards||[]).filter(c=>c.name).map(c=>{con
  goal:(d.goal&&d.goal.text)||'',status:(d.task&&d.task.status)||'لم يخطط',done:d.done||{},q:d.notes&&d.notes.qsent?d.notes.q:''}})}
 function trainer(){
  const D=S.tr.dash;const c=D.cohort;const tb=S.tr.tab;
- const T=[['session','الجلسة'],['prog','متابعة الإنجاز'],['att','المعلمون'],['goals','الأهداف'],['tasks','المهام'],['cards','البطاقات'],['log','سجلي'],['set','الإعدادات']];
+ const T=[['session','الجلسة']].concat(PACKS[PK].rooms?[['rooms','الغرف']]:[]).concat([['prog','متابعة الإنجاز'],['att','المعلمون'],['goals','الأهداف'],['tasks','المهام'],['cards','البطاقات'],['log','سجلي'],['set','الإعدادات']]);
  const r=rosterRows();
- const body={session:trSession,prog:trProg,att:trAtt,goals:trGoals,tasks:trTasks,cards:trCards,log:trLog,set:trSet}[tb](r,c);
+ const body=({session:trSession,rooms:trRooms,prog:trProg,att:trAtt,goals:trGoals,tasks:trTasks,cards:trCards,log:trLog,set:trSet}[tb]||trSession)(r,c);
  app.innerHTML=`<div class="band">${RIP}<div class="wide"><div class="top">${LOGO}<a class="btn sm" href="?screen" target="_blank" rel="noopener" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.4);text-decoration:none">شاشة العرض ↗</a></div><div class="hero" style="padding-bottom:20px"><h1>لوحة المدرب</h1><p>${PACK.name} · ${h(c.name)}، ${h(c.date_label)}</p>
+ <div class="row" style="margin-top:12px">${Object.keys(PACKS).map(k=>`<button class="btn sm" data-trpack="${k}" style="${k===PK?'background:#f2785c;color:#fff;border-color:#f2785c':'background:transparent;color:#fff;border-color:rgba(255,255,255,.35)'}">${h(PACKS[k].PACK.short)}</button>`).join('')}</div>
  <div class="row" style="margin-top:12px">${D.cohorts.map(x=>`<button class="btn sm" data-coh="${x.id}" style="${x.id===c.id?`background:#fff;color:${x.color};border-color:#fff`:'background:transparent;color:#fff;border-color:rgba(255,255,255,.35)'}">${h(x.name)}</button>`).join('')}</div></div></div></div>
  <div class="wide dash" style="padding-block:20px"><div class="side"><div class="tabs">${T.map(([k,l])=>`<button class="btn sm ${tb===k?'on':''}" data-tab="${k}">${l}</button>`).join('')}</div><p class="muted" style="margin-top:12px">تتحدث البيانات تلقائياً كل بضع ثوانٍ.</p></div><div>${body}</div></div>${foot()}`;
 }
 const empty=c=>`<div class="card"><h3>${h(c.name)}</h3><p>لم يدخل أحد من هذه المجموعة بعد.</p><p class="muted">تظهر البيانات هنا لحظة مسح المعلمين لبطاقاتهم في جلسة ${h(c.date_label)}.</p></div>`;
 function trSession(r,c){
- const f=FAC[S.live];const tot=r.length;
+ const f=facOf(S.live);const tot=r.length;
  const qs=r.filter(x=>x.q);
  return `<div class="card row sp" style="margin-bottom:14px"><div><span class="muted">النشاط المفتوح الآن للجميع</span><h3>${h(actBy(S.live).t)}</h3></div><div class="row"><span class="tmr" style="font-size:34px" data-left>${fmt(left())}</span><button class="btn sm" data-tstart="${S.live}">ابدأ مؤقته</button><button class="btn sm" data-tstop>إيقاف</button></div></div>
  <div class="card white" style="margin-bottom:14px;border-color:var(--coral)"><b>هدف النشاط</b><p>${f.g}</p><b style="display:block;margin-top:8px">خطوات التيسير</b><ol style="margin:4px 0;padding-inline-start:22px">${f.s.map(x=>`<li>${x}</li>`).join('')}</ol><p class="ex" style="margin-top:8px">تلميح: ${f.t}</p></div>
@@ -722,26 +755,28 @@ function printCards(which){
  setTimeout(()=>window.print(),300);
 }
 let trPoll=null;
-function startTrainerPoll(){clearInterval(trPoll);trPoll=setInterval(()=>{if(!document.hidden&&S.tr.key&&!['cards','set'].includes(S.tr.tab)&&!S.confirm&&!S.tr.ed&&!S.tr.mv)loadDash(false)},8000)}
+function startTrainerPoll(){clearInterval(trPoll);trPoll=setInterval(()=>{if(!document.hidden&&S.tr.key&&S.tr.tab==='rooms'){loadRooms();return}if(!document.hidden&&S.tr.key&&!['cards','set'].includes(S.tr.tab)&&!S.confirm&&!S.tr.ed&&!S.tr.mv)loadDash(false)},8000)}
 
 /* ===== شاشة العرض ===== */
 let scPoll=null;
 async function screenLoad(){
  if(!S.tr.key){app.innerHTML=`<div class="screen"><h1>افتح لوحة المدرب أولاً على هذا الجهاز</h1><p><a style="color:#fff" href="?trainer">لوحة المدرب</a></p></div>`;return}
  try{const d=await rpc('tr_dash',{p_key:S.tr.key,p_cohort:S.tr.cohort,p_pack:PK});if(!d)return;S.tr.dash=d;S.trainer=d.trainer||S.trainer;S.live=d.cohort.live_act;S.timerEnd=d.cohort.timer_end;
- const walls=S.live==='compass'?['compass']:S.live==='strat'?['peer','doc']:[];const out=[];
- for(const w of walls){const l=await rpc('tr_wall',{p_key:S.tr.key,p_cohort:S.tr.cohort,p_pack:PK,p_wall:w});out.push({k:w,list:l||[]})}S.scWalls=out;R()}catch(e){}
+ const lp=packOf(S.live);if(lp!==PK){setPack(lp);return screenLoad()}
+ const walls=(PACKS[PK].walls||{compass:['compass'],strat:['peer','doc']})[S.live]||[];const out=[];
+ for(const w of walls){const l=await rpc('tr_wall',{p_key:S.tr.key,p_cohort:S.tr.cohort,p_pack:PK,p_wall:w});out.push({k:w,list:l||[]})}S.scWalls=out;
+ S.scExtra=PACKS[PK].screenLoad?await PACKS[PK].screenLoad():null;R()}catch(e){}
 }
-const SCW={compass:'إجابات البوصلة',peer:'اللحظة الأولى: فائدة لتقويم الأقران في تخصصك',doc:'اللحظة الثانية: كيف سيوثق طلابك تعلمهم الأسبوع القادم؟'};
-function scWallsHtml(){const W=S.scWalls||[];if(!W.length)return '';
+const SCW0={compass:'إجابات البوصلة',peer:'اللحظة الأولى: فائدة لتقويم الأقران في تخصصك',doc:'اللحظة الثانية: كيف سيوثق طلابك تعلمهم الأسبوع القادم؟'};
+function scWallsHtml(){const W=S.scWalls||[];if(!W.length)return '';const SCW=Object.assign({},SCW0,PACKS[PK].SCW||{});
  if(W.length===1)return W[0].list.length?`<div class="wall" style="margin-top:28px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">${W[0].list.map(w=>`<div class="note">${h(w.body)}</div>`).join('')}</div>`:'';
  return `<div class="scsplit">${W.map((x,i)=>`<section class="scpane p${i}"><h2><span class="num">${i+1}</span>${SCW[x.k]}<span class="cnt">${x.list.length}</span></h2><div class="wall">${x.list.length?x.list.map(w=>`<div class="note">${h(w.body)}</div>`).join(''):'<p style="color:#b9dedb">لا مشاركات بعد</p>'}</div></section>`).join('')}</div>`}
 function screen(){
  const D=S.tr.dash;if(!D)return;const a=actBy(S.live);const r=rosterRows();const nGoals=r.filter(x=>x.d.goal&&x.d.goal.final).length;
  app.innerHTML=`<div class="screen"><div class="row sp">${LOGO}<span class="chip">${h(D.cohort.name)}</span></div>
  <div style="margin-top:30px" class="row sp"><div><p style="color:#b9dedb">${PACK.short}</p><h1>${h(a.t)}</h1><p style="color:#cfe9e6;font-size:20px">${h(a.d)}</p></div><span class="tmr" data-left>${fmt(left())}</span></div>
- ${scWallsHtml()}
- ${a.id==='goal'?`<div class="card" style="margin-top:28px;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:#fff"><h2>${nGoals} من ${r.length} اعتمدوا أهدافهم</h2><div class="bar" style="margin-top:12px;background:rgba(255,255,255,.2)"><span style="width:${r.length?nGoals/r.length*100:0}%;background:#f2785c"></span></div></div>`:''}
+ ${PACKS[PK].screenTop?PACKS[PK].screenTop(a,r):''}${scWallsHtml()}${PACKS[PK].screenExtra?PACKS[PK].screenExtra(a,r):''}
+ ${a.id==='goal'||a.id==='pgoal'?`<div class="card" style="margin-top:28px;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:#fff"><h2>${nGoals} من ${r.length} اعتمدوا أهدافهم</h2><div class="bar" style="margin-top:12px;background:rgba(255,255,255,.2)"><span style="width:${r.length?nGoals/r.length*100:0}%;background:#f2785c"></span></div></div>`:''}
  ${a.id==='task'?`<div class="reflect" style="margin-top:28px;background:rgba(255,255,255,.08)"><p>قبل أن تغادر: اشرح خطتك لزميلك في 30 ثانية.</p></div>`:''}
  <p style="margin-top:40px;color:#b9dedb">للدخول: امسح رمز بطاقتك أو افتح ${h(location.host+location.pathname)}</p></div>`;
 }
@@ -752,6 +787,7 @@ function getPath(p){return p.split('.').reduce((o,k)=>o[k],S.d)}
 let miniT=null;
 app.addEventListener('input',e=>{
  const el=e.target;
+ if(PACKS[PK].input&&PACKS[PK].input(el))return;
  if(el.dataset.obs){S.obs[el.dataset.obs]=el.value;LS.set('taamul-obs',S.obs);return}
  const b=el.dataset.bind;if(!b)return;setPath(b,el.value);save();
  if(b.startsWith('tool.')){const pv=document.getElementById('tprev');if(pv)pv.innerHTML=toolPreview(S.d.tool);const pb=document.getElementById('tpubb');if(pb)pb.disabled=toolCrit(S.d.tool).length<3||!S.d.tool.task}
@@ -760,6 +796,7 @@ app.addEventListener('input',e=>{
 app.addEventListener('click',async e=>{
  const el=e.target.closest('button');if(!el)return;const d=el.dataset;const D=S.d;
  try{
+ if(PACKS[PK].click&&Object.keys(d).some(k=>PACKS[PK].clickKeys.includes(k))){const r=await PACKS[PK].click(el,d,D);if(r==='done')return;if(r==='render')return R()}
  if(d.scan!==undefined){const v=document.getElementById('code').value.trim().toUpperCase();if(!v){toast('اكتب رمز البطاقة');return}return login(v)}
  if(d.start!==undefined){const v=document.getElementById('nm').value.trim();if(v.length<2){toast('اكتب اسمك من فضلك');return}
   el.disabled=true;const ok=await rpc('t_set_name',{p_code:S.me.code,p_name:v});if(!ok){el.disabled=false;toast('تعذّر الحفظ، حاول مجدداً');return}
@@ -767,11 +804,13 @@ app.addEventListener('click',async e=>{
  if(d.myname!==undefined){const v=document.getElementById('mynm').value.trim();if(v.length<2){toast('اكتب اسمك');return}const ok=await rpc('t_set_name',{p_code:S.me.code,p_name:v});if(ok){S.me.name=v;toast('حُفظ اسمك')}else toast('تعذّر الحفظ');return R()}
  if(d.ask){S.confirm=d.ask;return R()}
  if(d.cancel!==undefined){S.confirm=null;return R()}
- if(d.logout!==undefined){LS.del('taamul-code');if(S.me)LS.del('taamul-d-'+S.me.code);LS.del('taamul-obs');clearInterval(tPoll);S.me=null;S.d=blank();S.confirm=null;S.tv='scan';return R()}
+ if(d.logout!==undefined){LS.del('taamul-code');if(S.me)Object.keys(PACKS).forEach(k=>LS.del(lsKey(k)));LS.del('taamul-obs');LS.del('taamul-obs-pk');clearInterval(tPoll);S.me=null;S.data={};S.d={};S.confirm=null;S.tv='scan';return R()}
  if(d.trout!==undefined){LS.del('taamul-trkey');S.tr.key='';S.tr.dash=null;S.confirm=null;return trLogin()}
  if(d.trlogin!==undefined){const k=document.getElementById('tk').value.trim();if(!k)return;S.tr.key=k;LS.set('taamul-trkey',k);await loadDash(true);startTrainerPoll();rpc('tr_log',{p_key:k,p_cohort:S.tr.cohort,p_pack:PK,p_act:null,p_body:''}).then(l=>{S.tr.log=l}).catch(()=>{});return}
  if(d.tv){S.tv=d.tv;window.scrollTo(0,0)}
- else if(d.open){S.tv='act';S.act=d.open;if(d.open==='gallery'){S.gal=null;S.recv=null}window.scrollTo(0,0)}
+ else if(d.prog){setPack(d.prog);S.tv='home';window.scrollTo(0,0)}
+ else if(d.trpack){setPack(d.trpack);S.tr.pack=d.trpack;LS.set('taamul-trpack',d.trpack);if(S.tr.tab==='rooms'&&!PACKS[PK].rooms)S.tr.tab='session';S.tr.log=null;return loadDash(true)}
+ else if(d.open){if(packOf(d.open)!==PK)setPack(packOf(d.open));S.tv='act';S.act=d.open;if(d.open==='gallery'){S.gal=null;S.recv=null}window.scrollTo(0,0)}
  else if(d.next){D.done[d.next]=true;S.tv='home';S.justDone=d.next;window.scrollTo(0,0);save();toast('أحسنت! ⭐ +1')}
  else if(d.nomu){D.nomu[d.nomu]=!D.nomu[d.nomu];save()}
  else if(d.tog){setPath(d.tog,!getPath(d.tog));save()}
@@ -806,7 +845,7 @@ app.addEventListener('click',async e=>{
  else if(d.gset){const p=d.gset.indexOf(':');D.goal[d.gset.slice(0,p)]=d.gset.slice(p+1);save()}
  else if(d.gpeer){D.goal.peer[d.gpeer]=!D.goal.peer[d.gpeer];save()}
  else if(d.gfinal!==undefined){if(!D.goal.text.trim())return;D.goal.final=true;D.done.goal=true;save();toast('اعتُمد هدفك')}
- else if(d.copy){const txt=d.copy==='goal'?D.goal.text:tplText();try{await navigator.clipboard.writeText(txt);toast('نُسخ، الصقه في نمو')}catch(err){toast('تعذّر النسخ التلقائي، انسخه يدوياً')}return}
+ else if(d.copy){const txt=d.copy==='goal'?D.goal.text:(PACKS[PK].tplText||tplText)();try{await navigator.clipboard.writeText(txt);toast('نُسخ، الصقه في نمو')}catch(err){toast('تعذّر النسخ التلقائي، انسخه يدوياً')}return}
  else if(d.story){D.task.story=d.story;save()}
  else if(d.tev){const i=D.task.ev.indexOf(d.tev);if(i>=0)D.task.ev.splice(i,1);else D.task.ev.push(d.tev);save()}
  else if(d.tready!==undefined){D.task.ready=true;D.task.status='خطط';D.done.task=true;save();toast('خطتك جاهزة، تجدها في «مهمتي»')}
@@ -845,11 +884,392 @@ app.addEventListener('click',async e=>{
 });
 setInterval(()=>{const l=fmt(left());document.querySelectorAll('[data-left]').forEach(x=>x.textContent=l)},500);
 
+
+/* ======================================================================
+   حقيبة «المعرفة التربوية المتكاملة»
+   ====================================================================== */
+const PK2={id:'pk',name:'المعرفة التربوية المتكاملة: استراتيجيات تدريس فعّالة وإدارة صف تفاعلية',short:'المعرفة التربوية'};
+const ACTS2=[
+ {id:'pnomu',t:'في نمو أولاً',min:20,mode:'فردي',d:'دليل الحقيبة، التقويم القبلي، واستبانة TALIS'},
+ {id:'mirror',t:'مرآة البداية',min:5,mode:'فردي',d:'أين أقف اليوم في المحاور الثلاثة؟'},
+ {id:'opening',t:'الدقيقة الأولى من الدرس',min:25,mode:'غرف المجموعات',d:'نصمم بداية درس هادئة وواضحة وآمنة'},
+ {id:'needs',t:'الحاجات الثلاث',min:3,mode:'فردي',d:'الجدارة والاستقلالية والانتماء'},
+ {id:'imap',t:'خريطة التفاعل',min:20,mode:'فردي ثم غرف المجموعات',d:'كيف أدعم كل طالب في صفي؟'},
+ {id:'pstrat',t:'استراتيجيات حسب الهدف',min:5,mode:'فردي',d:'اختر ما يخدم هدف درسك، وأضفه لسلتك'},
+ {id:'plan',t:'صمّم الجزء النشط',min:30,mode:'غرفة ثنائية',d:'نخطط الجزء الرئيس من الدرس مع زميل التخصص'},
+ {id:'pgoal',t:'من المرآة إلى الهدف',min:15,mode:'فردي ثم ثنائي',d:'صُغ هدفك الشخصي في هذه الحقيبة'},
+ {id:'ptask',t:'مهمة التأمل: خريطة التفاعل في صفي',min:15,mode:'فردي ثم ثنائي',d:'افهم المهمة وخطط لها قبل أن تغادر'}];
+const SHORT2={pnomu:'نمو',mirror:'المرآة',opening:'البداية',needs:'الحاجات',imap:'الخريطة',pstrat:'الاستراتيجيات',plan:'الجزء النشط',pgoal:'الهدف',ptask:'المهمة'};
+
+const DOMS=[['cm','إدارة الصف','إجراءات واضحة، وتوقعات سلوكية، وبيئة آمنة ومنظمة'],['ts','استراتيجيات التدريس','اختيار مقصود يناسب الهدف، مع نمذجة وسقالات'],['cc','التواصل الفعّال','توجيه واضح، وحوار يفتح المجال لأفكار الطلاب']];
+const RLBL=['','في البداية','أحاول','في المنتصف','أتقدم بثقة','متمكن'];
+
+const OPEN_F=[['entry','إجراءات الدخول','نقطتان أو ثلاث: ماذا يفعل الطلاب من لحظة دخولهم؟',1],['exp1','التوقع السلوكي الأول','مثال: نرفع اليد قبل الحديث'],['exp2','التوقع السلوكي الثاني','مثال: نستمع لزميلنا حتى ينهي'],
+ ['open','الجملة الافتتاحية (10 ثوانٍ)','جملة ودودة يشعر بها الطلاب بالترحيب والتقدير',1],['safe','عنصر يدعم الشعور بالأمان','إجراء بسيط يجعل الحصة متوقعة'],['note','ملاحظة واحدة','من خبرتكم أو مما لاحظتموه في الصورة',1]];
+
+const NEEDS=[['تبدأ الحصة بالسلام على الطلاب بأسمائهم عند الباب','ant'],['تقسم المهمة الصعبة خطوات قصيرة ينجح الطالب في كل منها','cmp'],['تترك للطالب أن يختار طريقة عرض إجابته','aut'],
+ ['تقدم ملاحظة محددة تبين ما أتقنه الطالب وما خطوته التالية','cmp'],['يحدد الطالب بنفسه هدفه في المهمة','aut'],['تعمل المجموعة على هدف مشترك يحتاج إسهام كل عضو','ant']];
+const NEEDN={cmp:'الجدارة',aut:'الاستقلالية',ant:'الانتماء'};
+const NEEDW={cmp:'يشعر الطالب أنه قادر وينجح فعلاً.',aut:'يشعر الطالب أن له رأياً واختياراً.',ant:'يشعر الطالب أنه جزء من صف يقدّره.'};
+
+const STU=[
+ {k:'a',l:'الطالب (أ)',p:'نشط جداً',d:'يرفع يده قبل أن يكتمل السؤال، ويجيب عن زملائه، ويأخذ معظم وقت النقاش في مجموعته.'},
+ {k:'b',l:'الطالب (ب)',p:'هادئ أو منسحب',d:'يتابع بصمت، وما يكتبه في دفتره جيد، لكنه لا يتطوع، ويرتبك إذا سُئل فجأة أمام الجميع.'},
+ {k:'c',l:'الطالب (ج)',p:'متعثر في البدء',d:'يتأخر في بدء المهمة، ويسأل كثيراً «وش المطلوب؟»، وتضيع منه التعليمات الطويلة.'},
+ {k:'d',l:'الطالب (د)',p:'يحتاج تحدياً أكبر',d:'ينهي المهمة قبل الجميع ثم يمل، وقد ينشغل بإزعاج من حوله.'}];
+const SUP=['فكّر – زاوج – شارك','نشاط أبسط (تمايز)','نشاط أكثر تحدياً (تمايز)','ملاحظات بنّاءة ومحددة','إشارة الإبهام للتحقق السريع','بطاقات خضراء وحمراء','دور محدد في المجموعة','بدايات جمل وسقالات مكتوبة','تعليمات قصيرة مجزأة ومكتوبة','وقت انتظار بعد السؤال','نمذجة الخطوة الأولى أمامه'];
+
+const PSTRAT=[
+ ['اكتساب المعرفة',[['التدريس المباشر الواضح','شرح قصير مركز يتبعه تطبيق مباشر'],['الأمثلة المحلولة','يرى الطالب الحل خطوة بخطوة قبل أن يحاول بنفسه'],['المنظمات البيانية','خريطة مفاهيم أو جدول مقارنة ينظم الأفكار'],['ممارسة الاسترجاع','أسئلة قصيرة تستدعي ما تعلموه سابقاً']]],
+ ['التفكير النقدي وحل المشكلات',[['التعلم القائم على الاستقصاء','يستكشف الطلاب سؤالاً ويبنون تفسيرهم بدعم منك'],['التعلم القائم على حل المشكلات','يبدأ التعلم بمشكلة واقعية يحللها الطلاب ويقترحون حلولها'],['الحوار السقراطي','أسئلة متتابعة تقود الطالب لفحص فكرته بنفسه']]],
+ ['التعاون والتواصل',[['الجيجسو ومجموعات الخبراء','لكل طالب جزء يتقنه ثم يعلّمه لمجموعته'],['المناظرة','فريقان يعرضان رأيين ويبرران كل منهما'],['تقويم الأقران','يقدم الطالب لزميله ملاحظة وفق معيار واضح']]],
+ ['التنظيم الذاتي',[['سجل التعلم','يدوّن الطالب ما تعلمه وما بقي غامضاً'],['تحديد الطالب هدفه','يكتب الطالب ما يريد إنجازه قبل أن يبدأ'],['التفكير بصوت مسموع','تُظهر للطلاب كيف تفكر وأنت تحل'],['التقويم الذاتي','يحكم الطالب على عمله بمعايير واضحة']]],
+ ['التحقق السريع من الفهم',[['اللوحات البيضاء الصغيرة','يرفع الجميع إجاباتهم معاً فترى الصف كله'],['بطاقة الخروج','سؤال واحد في آخر الحصة يخبرك أين وصلوا'],['الملخص الثنائي','يلخص الزميلان الفكرة لبعضهما في دقيقة']]],
+ ['أدوات تدعم كل ما سبق',[['النمذجة والسقالات','تعرض النموذج ثم تسحب الدعم تدريجياً'],['المهمات القائمة على الاختيار','يختار الطالب المهمة أو المادة أو زاوية النظر'],['أسئلة يصوغها الطلاب','الطلاب يكتبون الأسئلة بدل الإجابة عنها فقط'],['المحطات والتناوب','ينتقل الطلاب بين محطات بأنشطة مختلفة']]]];
+
+const SUBJ=['لغة عربية','رياضيات','علوم','تربية إسلامية','اجتماعيات','لغة إنجليزية','أخرى'];
+const PLAN_F=[['lesson','الدرس والصف','مثال: الكسور المتكافئة، الصف الخامس'],['aim','هدف هذا الجزء','ماذا سيتعلم الطلاب في هذا الجزء تحديداً؟',1],['strat','استراتيجية التدريس','اختر من الأسفل أو اكتب'],
+ ['choice','خيار واحد يُعطى للطلاب','مثال: يمثّل الطالب الكسر بالرسم أو بالأشياء',1],['check','كيف نتحقق من تعلمهم؟','مثال: بطاقة خروج بسؤال واحد',1],['scaf','النمذجة أو السقالة','أين نعرض النموذج؟ وما الدعم الذي نسحبه تدريجياً؟',1]];
+const IMAP_F=STU.map(s=>[s.k,`${s.l}: ${s.p}`,'الدعم الذي اتفقتم عليه',1]).concat([['tb','سلوك المعلم الأهم مع هؤلاء جميعاً','جملة واحدة',1]]);
+
+const CHALL2=['قلة من الطلاب يستحوذون على المشاركة','طلاب هادئون لا يشاركون إلا إذا سُئلوا','بداية الحصة تضيع في الترتيب والتهدئة','بعض الطلاب يتأخرون في بدء العمل','طلاب ينهون مبكراً ثم ينشغلون','أسئلتي يجيب عنها الطلاب أنفسهم في كل مرة'];
+const CONCEPTS2=['إجراءات دخول واضحة','توقعات سلوكية متفق عليها'].concat(SUP).concat(PSTRAT.flatMap(g=>g[1].map(x=>x[0]))).filter((v,i,a)=>a.indexOf(v)===i);
+const EVID2=['عدد الطلاب الذين شاركوا قبل التغيير وبعده','ملاحظاتي على خريطة التفاعل','الوقت الذي يستغرقه الطلاب لبدء العمل','إجابات بطاقات الخروج','ما قاله الطلاب عن الحصة'];
+const PATS=['نشط جداً','هادئ أو منسحب','متعثر في البدء','يحتاج تحدياً أكبر','نمط آخر'];
+const USTRAT=['العمل الجماعي','طرح الأسئلة على الصف','الشرح والنمذجة','أدوات التحقق التكويني','التعلم الذاتي بأوراق العمل','المناقشة الصفية'];
+const CHTYPE=['التركيز','الدافعية','الثقة','الفهم','التنظيم'];
+
+const STORY2={
+ ar:{s:'لغة عربية',who:'أ. سلطان، لغة عربية، الصف الخامس',days:['اختار حصة القراءة الجهرية، وحدد أربعة طلاب بأنماط مختلفة سمّاهم (أ، ب، ج، د) دون أسمائهم.','في الحصة دوّن لكل طالب: كيف شارك، وما الذي ساعده أو أعاقه. لاحظ أن (ب) لا يقرأ إلا إذا طُلب منه.','حلل استراتيجيته المعتادة «القراءة بالدور»: خدمت (أ)، لكنها أربكت (ب) وأبطأت (ج).','كتب تأمله في صفحة: سيجرب «القراءة الثنائية» ليقرأ (ب) لزميله قبل أن يقرأ أمام الصف.','رفع الخريطة والتأمل في نمو، وأجاب عن أسئلة التقويم الذاتي.']},
+ ma:{s:'رياضيات',who:'أ. فيصل، رياضيات، الأول المتوسط',days:['اختار حصة حل المعادلات، وحدد ثلاثة طلاب بأنماط مختلفة.','لاحظ أن ثلاثة طلاب فقط يجيبون عن أسئلته في كل مرة، وأن (ج) لا يبدأ الحل إلا بعد أن يرى زميله.','حلل استراتيجيته «طرح الأسئلة على الصف»: تكشف فهم المتحمسين فقط، ولا تخبره عن الباقين.','كتب تأمله: سيجرب اللوحات البيضاء الصغيرة ليجيب الجميع في اللحظة نفسها.','رفع الخريطة والتأمل في نمو، وأجاب عن أسئلة التقويم الذاتي.']},
+ sc:{s:'علوم',who:'أ. عبدالرحمن، علوم، الصف السادس',days:['اختار حصة تجربة الدائرة الكهربائية، وحدد أربعة طلاب بأنماط مختلفة.','لاحظ في كل مجموعة طالباً واحداً يفعل كل شيء، و(ب) يكتفي بالمشاهدة.','حلل استراتيجيته «العمل الجماعي»: رفع الحماس، لكن بلا أدوار فاستحوذ النشطون.','كتب تأمله: سيعطي كل عضو دوراً محدداً (المنفّذ، والمدوّن، والملاحظ).','رفع الخريطة والتأمل في نمو، وأجاب عن أسئلة التقويم الذاتي.']}};
+const RQ2=['ما أوجه الاختلاف في التفاعل التي لاحظتها بين طلابك؟','ما استراتيجيات التدريس التي تبدو أكثر فاعلية في دعم التفاعل في صفك؟','ما التغيير البسيط الذي يمكنك إجراؤه لدعم تفاعل طالب أو مجموعة بشكل أفضل؟'];
+const TQ2=[['كيف أقوّم مدى نجاح استقصائي في ضوء هدفي والأدلة المتاحة؟','التقويم وفق الأهداف وتوظيف الأدلة'],['ما الذي نجح بصورة جيدة؟ ولماذا؟','التأمل النقدي'],['ما الذي لم يحدث كما توقعت؟ ولماذا؟','التأمل النقدي'],['ماذا تعلمت عن معتقداتي وممارساتي التدريسية؟','التأمل النقدي، وتطبيق المفاهيم الرئيسة'],['ما خطواتي القادمة؟','التوجهات المستقبلية']];
+
+const FAC2={
+ pnomu:{g:'الترحيب، وتعريف المتدربين بالحقيبة ومراحلها، وتقويم معرفتهم القبلية.',s:['رحّب وذكّرهم بأن البطاقة نفسها تعمل في هذه الحقيبة.','اعرض مراحل الحقيبة: 3 ساعات حضورية، ثم ساعتان عن بعد، ثم 4 ساعات للمهمة في المدرسة، ثم ساعة متزامنة.','وجّههم إلى نمو: دليل الحقيبة، ثم التقويم القبلي، ثم استبانة TALIS.'],t:'لا تتدخل في إجاباتهم على التقويم القبلي، فصدقها يهمك في التقرير.'},
+ mirror:{g:'نقطة انطلاق ذاتية في المحاور الثلاثة، يعود إليها المعلم عند صياغة هدفه.',s:['اعرض المحاور الثلاثة في دقيقة.','اطلب تقييماً سريعاً من 1 إلى 5 وجملة واحدة.','اعرض متوسطات المجموعة على الشاشة، وعلّق على أضعف محور.'],t:'التقييم ليس اختباراً. قل لهم: «كن صادقاً، فلا أحد يرى أرقامك».'},
+ opening:{g:'تصميم بداية درس هادئة وواضحة وآمنة: إجراءات الدخول، والتوقعات، والجملة الافتتاحية.',s:['اعرض صورة الصف من نمو على الشاشة.','وزّع المجموعات على الغرف حسب الطاولات.','25 دقيقة: نقاش ثم تعبئة البطاقة المشتركة.','اعرض بطاقات الغرف على الشاشة، واطلب من كل مجموعة عرض بطاقتها بإيجاز.'],t:'تابع الغرف من تبويب «الغرف» لتعرف أي مجموعة متأخرة.'},
+ needs:{g:'تثبيت نظرية تقرير المصير: الجدارة والاستقلالية والانتماء، بعد العرض.',s:['بعد الشرائح عن الدافعية، اطلب المطابقة السريعة.','ناقش أي ممارسة اختلفوا فيها.'],t:'بعض الممارسات تلبي أكثر من حاجة. اقبل التبرير الجيد.'},
+ imap:{g:'تخطيط دعم طلاب بأنماط تفاعل مختلفة، وهو تمرين مباشر على مهمة التأمل.',s:['اعرض صور الطلاب من نمو على الشاشة.','دقائق فردية: يختار كل معلم دعماً لكل طالب.','ثم في الغرف: يتفقون على دعم لكل نمط في البطاقة المشتركة.','اختم بالربط: «هذا بالضبط ما ستفعله في صفك في مهمة التأمل».'],t:'لا توجد إجابة واحدة صحيحة. المهم أن يبرروا اختيارهم.'},
+ pstrat:{g:'ربط اختيار الاستراتيجية بهدف التعلم، لا بالعادة.',s:['بعد العرض، اطلب منهم تصفح الاستراتيجيات حسب الهدف.','اطلب إضافة اثنتين على الأقل إلى السلة.'],t:'السلة هي مصدر الفكرة في الهدف الشخصي والمهمة الثالثة.'},
+ plan:{g:'تخطيط الجزء النشط من درس مع زميل من التخصص نفسه، باستراتيجية وخيار وتحقق وسقالة.',s:['اطلب من كل معلم اختيار تخصصه ودعوة زميله.','30 دقيقة: يعبئان الخطة المشتركة.','من تبويب «الغرف» اختر خطتين أو ثلاثاً واعرضها على الشاشة للنقاش.'],t:'شجّعهم على الجلوس متجاورين إن أمكن، فالغرفة حل لمن لا يستطيع.'},
+ pgoal:{g:'صياغة هدف شخصي مرتبط بالحقيبة، يبني على هدف التعلم النشط ومرآة البداية.',s:['ذكّرهم بهدفهم السابق.','6 خطوات قصيرة في المنصة.','يعرض كل معلم هدفه على زميله.'],t:'تابع تبويب «الأهداف» وأرسل ملاحظة للأهداف التي تحتاج تحسيناً.'},
+ ptask:{g:'فهم مهمة التأمل الجديدة: خريطة تفاعل لـ3 أو 4 طلاب وتحليل استراتيجية يستخدمها.',s:['وضّح ما هي وما ليست: ملاحظة لا تشخيص، ولا أسماء حقيقية.','اعرض مثال المعلم من تخصصهم.','قبل أن يغادروا: يشرح كل معلم خطته لزميله في 30 ثانية.'],t:'ذكّرهم بالمهلة: خمسة أيام دراسية للرفع في نمو.'}};
+
+/* ===== الحالة ===== */
+const blankPK=()=>({done:{},nomu:{},basket:[],mirror:{r:{cm:0,ts:0,cc:0},txt:'',share:true,sent:false,pid:null,after:'',focus:''},
+ needs:{a:{},checked:false},imap:{a:[],b:[],c:[],d:[]},plan:{},
+ goal:{st:0,challenge:'',concept:'',cls:'',change:'',evidence:'',text:'',peer:{},final:false},
+ task:{story:'ar',cls:'',date:'',stu:[{k:'أ',p:''},{k:'ب',p:''},{k:'ج',p:''}],us:[],teach:false,ready:false,check:{},status:'لم يخطط'},
+ g:{posts:0,given:[],msgs:0,edits:0},badges:[]});
+const BADGES2=[
+ {id:'mirror',i:'🪞',n:'صاحب المرآة',d:'أرسلت مرآة البداية',ok:d=>!!d.mirror.sent},
+ {id:'needs',i:'🧩',n:'قارئ الحاجات',d:'طابقت الحاجات الثلاث كلها صحيحة',ok:d=>d.needs.checked&&NEEDS.every((x,i)=>d.needs.a[i]===x[1])},
+ {id:'team',i:'🤝',n:'روح الفريق',d:'أسهمت في غرفة مجموعتك',ok:d=>((d.g.msgs||0)+(d.g.edits||0))>=3},
+ {id:'map',i:'🗺️',n:'راسم الخريطة',d:'اخترت دعماً لكل طالب في الخريطة',ok:d=>STU.every(s=>(d.imap[s.k]||[]).length>0)},
+ {id:'pair',i:'👥',n:'الشريك المصمّم',d:'أكملت مع زميلك خطة الجزء النشط',ok:d=>PLAN_F.every(([k])=>(d.plan[k]||'').trim())},
+ {id:'collect',i:'🧺',n:'جامع الأفكار',d:'جمعت ثلاث أفكار في سلتك',ok:d=>d.basket.length>=3},
+ {id:'goal',i:'🎯',n:'صاحب الهدف',d:'اعتمدت هدفاً مكتمل الجودة',ok:d=>!!d.goal.final&&quality(d.goal).score===3},
+ {id:'all',i:'🏁',n:'المنجز',d:'أنجزت كل أنشطة الجلسة',ok:d=>ACTS2.every(a=>d.done[a.id])},
+ {id:'impact',i:'🌱',n:'صاحب الأثر',d:'رفعت تقرير مهمة التأمل',ok:d=>d.task.status==='سلّم'}];
+
+S.obs2=LS.get('taamul-obs-pk',{a:{},b:{},c:{},d:{},st:{help:'',not:'',adapt:''}});
+const saveObs2=()=>LS.set('taamul-obs-pk',S.obs2);
+
+/* ===== الأنشطة ===== */
+function aPNomu(){
+ const it=[['guide','اطلعت على دليل الحقيبة ومخرجاتها'],['pre','أجبت عن التقويم القبلي'],['talis','أجبت عن استبانة TALIS']];
+ return `<p>هذه الخطوات رسمية وتتم في حسابك على منصة نمو. افتح نمو، ثم عد إلى هنا وعلّم ما أنجزته.</p><div class="opts">${it.map(([k,t])=>`<button class="opt ${S.d.nomu[k]?'on':''}" data-nomu="${k}"><span class="box">${S.d.nomu[k]?'✓':''}</span><span>${t}</span></button>`).join('')}</div>${doneBtn('pnomu')}`;
+}
+function rateRow(k,l,desc){const v=S.d.mirror.r[k]||0;
+ return `<div class="card white"><b>${l}</b><p class="muted" style="margin:2px 0 8px">${desc}</p><div class="rate">${[1,2,3,4,5].map(n=>`<button class="${v===n?'on':''}" data-rate="${k}:${n}" aria-label="${n}">${n}</button>`).join('')}</div><p class="muted" style="margin:6px 0 0">${v?RLBL[v]:'اختر رقماً'}</p></div>`}
+function aMirror(){
+ const m=S.d.mirror;
+ if(!m.sent)return `<div class="reflect"><p>قبل أن نبدأ: أين تقف اليوم في المحاور الثلاثة للمعرفة التربوية؟ كن صادقاً، فلا أحد يرى أرقامك.</p></div>
+ <div class="stack" style="margin-top:14px">${DOMS.map(([k,l,d])=>rateRow(k,l,d)).join('')}</div>
+ <label for="mtx" style="margin-top:14px">أكثر ما يشغلني في صفي…</label><textarea id="mtx" data-bind="mirror.txt" placeholder="مثال: بداية الحصة تأخذ مني وقتاً طويلاً حتى يهدأ الطلاب">${h(m.txt)}</textarea>
+ <button class="opt ${m.share?'on':''}" data-tog="mirror.share" style="margin-top:10px"><span class="box">${m.share?'✓':''}</span><span>اعرض جملتي على الجدار دون اسمي</span></button>
+ <button class="btn pri" style="width:100%;margin-top:12px" data-msend>أرسل</button>`;
+ return `<div class="card"><p class="muted">مرآتك اليوم</p>${DOMS.map(([k,l])=>`<div class="row sp" style="margin:6px 0"><span>${l}</span><b>${m.r[k]} / 5</b></div><div class="bar"><span style="width:${m.r[k]*20}%"></span></div>`).join('')}<p style="margin-top:10px">${h(m.txt)}</p><button class="btn sm" style="margin-top:8px" data-medit>عدّل</button></div>
+ <p class="muted" style="margin-top:10px">ستعود إلى مرآتك عند صياغة هدفك في آخر الجلسة.</p>
+ <div class="sec-h"><span class="num">✓</span><h3>ما يشغل زملاءك</h3></div><div class="wall" id="w-mirror" data-wl="mirror"><p class="muted">جارٍ التحميل…</p></div>${doneBtn('mirror')}`;
+}
+function aOpening(){
+ return `<p>انظر إلى صورة الصف المعروضة على الشاشة. ناقشوا في المجموعة: ماذا يفعل الطلاب في الدقيقة الأولى؟ وكيف يبدأ المعلم بطريقة ودّية تحترم الطلاب وتقدّرهم؟ ثم املؤوا بطاقة البداية معاً.</p>
+ <details style="margin-top:8px"><summary class="muted" style="cursor:pointer">أمثلة من التخصصات</summary><div class="stack" style="margin-top:8px">
+ <div class="ex good"><b>لغة عربية:</b> يدخل الطلاب ويقرأ كل منهم بيت الشعر المكتوب على السبورة بصمت ويضع خطاً تحت كلمة أعجبته. الجملة الافتتاحية: «صباح الخير يا أبطال الكلمة، أي كلمة اخترتم اليوم؟»</div>
+ <div class="ex good"><b>رياضيات:</b> مسألة إحماء واحدة على السبورة، يحلها الطالب في دفتره خلال دقيقتين. التوقع: «نحاول قبل أن نسأل».</div>
+ <div class="ex good"><b>علوم:</b> الأدوات على طاولة كل مجموعة مغطاة، ولا تُكشف إلا بإشارة المعلم. عنصر الأمان: الخطوات الثلاث مكتوبة على البطاقة نفسها كل حصة.</div></div></details>
+ <div id="room" data-room="opening" data-kind="group" style="margin-top:14px"><p class="muted">جارٍ تحميل الغرف…</p></div>${doneBtn('opening')}`;
+}
+function aNeeds(){
+ const n=S.d.needs;const opts=['cmp','aut','ant'];
+ return `<p>يزداد تفاعل الطالب حين تُلبّى ثلاث حاجات: <b>الجدارة</b> (أنا قادر)، و<b>الاستقلالية</b> (لي رأي واختيار)، و<b>الانتماء</b> (أنا جزء من هذا الصف). أي حاجة تلبيها كل ممارسة؟</p>
+ <div class="stack" style="margin-top:12px">${NEEDS.map(([t,ans],i)=>{const v=n.a[i]||'';const ok=n.checked&&v===ans;
+ return `<div class="card white"><div class="row sp"><b>${t}</b>${n.checked?`<span class="chip ${ok?'ok':'cor'}">${ok?'صحيح':'راجعها'}</span>`:''}</div>
+ <div class="q" style="margin-top:8px">${opts.map(o=>`<button class="btn sm ${v===o?'on':''}" data-need="${i}:${o}">${NEEDN[o]}</button>`).join('')}</div>
+ ${n.checked?`<p class="muted" style="margin-top:6px">${NEEDN[ans]}: ${NEEDW[ans]}</p>`:''}</div>`}).join('')}</div>
+ ${n.checked?'':'<button class="btn pri" style="width:100%;margin-top:12px" data-ncheck>تحقق</button>'}
+ ${n.checked?'<p class="muted" style="margin-top:10px">بعض الممارسات تلبي أكثر من حاجة، والمهم أن تعرف أيها تقصد حين تخطط.</p>':''}${doneBtn('needs')}`;
+}
+function aImap(){
+ const m=S.d.imap;
+ return `<div class="card" style="background:var(--coralbg);border-color:transparent"><b>هذا تمرين على مهمة التأمل نفسها.</b><p class="muted">في صفك ستختار 3 أو 4 طلاب بأنماط مختلفة وتفعل الشيء ذاته.</p></div>
+ <div class="sec-h"><span class="num">1</span><h3>فكّر وحدك أولاً</h3></div><p class="muted">لكل طالب اختر دعماً أو اثنين أو ثلاثة يناسبونه.</p>
+ <div class="stack">${STU.map(s=>{const sel=m[s.k]||[];return `<div class="card white"><div class="row sp"><b>${s.l}</b><span class="chip">${s.p}</span></div><p class="muted" style="margin:6px 0 8px">${s.d}</p>
+ <div class="q">${SUP.map(x=>`<button class="btn sm ${sel.includes(x)?'on':''}" data-isup="${s.k}:${h(x)}">${h(x)}</button>`).join('')}</div>
+ ${sel.length?`<div style="margin-top:8px">${sel.map(x=>basketBtn(x)).join(' ')}</div>`:''}</div>`}).join('')}</div>
+ <div class="sec-h"><span class="num">2</span><h3>اتفقوا في المجموعة</h3></div><p class="muted">ادخل غرفة مجموعتك، وتناقشوا، ثم املؤوا بطاقة المجموعة. زر «أضف اختياراتي» ينقل ما اخترته إلى خانة الطالب.</p>
+ <div id="room" data-room="imap" data-kind="group"><p class="muted">جارٍ تحميل الغرف…</p></div>${doneBtn('imap')}`;
+}
+function aPStrat(){
+ return `<p>الاستراتيجية الجيدة اختيار مقصود يخدم هدف التعلم، لا عادة ثابتة. تصفّح حسب الهدف، وأضف لسلتك ما يناسب صفك. ستختار منها في خطة الجزء النشط وفي هدفك الشخصي.</p>
+ ${PSTRAT.map(([g,list],i)=>`<div class="sec-h"><span class="num">${i+1}</span><h3>${g}</h3></div><div class="stack">${list.map(([t,d])=>`<div class="card white"><div class="row sp"><b>${t}</b>${basketBtn(t)}</div><p class="muted">${d}</p></div>`).join('')}</div>`).join('')}${doneBtn('pstrat')}`;
+}
+function aPlan(){
+ return `<p>مع زميل من تخصصك، خططا الجزء الرئيس النشط من درس قادم: استراتيجية واحدة، وخيار واحد للطلاب، وطريقة واحدة للتحقق من تعلمهم، ومكان النمذجة أو السقالة. هذه المهمة تبني على بداية الدرس وخريطة التفاعل.</p>
+ <p class="muted">الأفضل أن تجلسا متجاورين إن استطعتما، والغرفة لمن لا يستطيع.</p>
+ <div id="room" data-room="plan" data-kind="pair" style="margin-top:12px"><p class="muted">جارٍ التحميل…</p></div>${doneBtn('plan')}`;
+}
+function pGoal0(nav){
+ const al=S.data.al&&S.data.al.goal&&S.data.al.goal.text;const m=S.d.mirror;
+ return `<h3>من أين بدأت؟</h3>
+ <div class="ex ${al?'good':''}"><small class="muted">هدفك في حقيبة التعلم النشط</small><br>${al?h(al):'<span class="muted">لم تصغ هدفاً في الحقيبة الأولى.</span>'}</div>
+ <div class="card" style="margin-top:10px"><small class="muted">مرآتك اليوم</small>${DOMS.map(([k,l])=>`<div class="row sp" style="margin:4px 0"><span>${l}</span><b>${m.r[k]||'–'} / 5</b></div>`).join('')}${m.txt?`<p class="muted" style="margin-top:6px">«${h(m.txt)}»</p>`:''}</div>
+ <p style="margin-top:12px"><b>أي محور تريد أن تتقدم فيه في هذه الحقيبة؟</b></p><div class="q">${DOMS.map(([k,l])=>`<button class="btn sm ${m.focus===k?'on':''}" data-mfocus="${k}">${l}</button>`).join('')}</div>
+ <label for="ma" style="margin-top:12px">بعد هذه الجلسة، ما الذي تغيّر في نظرتك؟</label><textarea id="ma" data-bind="mirror.after" placeholder="مثال: أدركت أن الطالب الهادئ يحتاج دوراً واضحاً لا سؤالاً مفاجئاً">${h(m.after)}</textarea>${nav('',!!m.focus)}`;
+}
+const PGOALEX=`<div class="stack" style="margin-top:8px"><div class="ex bad">أحسّن إدارة صفي.<br><small class="muted">عام، لا صف ولا فكرة من الحقيبة ولا دليل.</small></div>
+<div class="ex good">في حصة القراءة للصف الرابع سأبدأ بإجراء دخول ثابت من ثلاث خطوات، وسأعرف أنه نجح عندما يبدأ الطلاب العمل خلال دقيقتين.<br><small class="muted">لغة عربية</small></div>
+<div class="ex good">في حل المسائل للثاني المتوسط سأستخدم «فكّر – زاوج – شارك» قبل استقبال الإجابات، وسأعرف أنه نجح من عدد الطلاب المختلفين الذين يشاركون.<br><small class="muted">رياضيات</small></div>
+<div class="ex good">في تجربة الدائرة الكهربائية للصف السادس سأعطي كل عضو دوراً محدداً، وسأرصد على خريطة التفاعل مشاركة الطالبين الهادئين.<br><small class="muted">علوم</small></div></div>`;
+function aPTask(){
+ const t=S.d.task;const st=STORY2[t.story]||STORY2.ar;
+ return `<div class="reflect"><p>في صف من صفوفك، اختر 3 أو 4 طلاب بأنماط تفاعل مختلفة، ولاحظ كيف يشاركون وما الذي يدعمهم أو يعيقهم. ثم حلل استراتيجية أو اثنتين تستخدمهما عادة: من تخدم؟ ومن لا تخدم؟ وكيف تعدّلهما؟ وارفع خريطة التفاعل وتأملاً قصيراً في نمو خلال خمسة أيام.</p></div>
+ <div class="split" style="margin-top:14px"><div class="card"><b style="color:var(--ok)">ما هي</b><ul style="margin:6px 0;padding-inline-start:20px"><li>ملاحظة وتعرّف على أنماط التفاعل</li><li>3 أو 4 طلاب فقط، برموز لا بأسماء</li><li>تحليل استراتيجيات تستخدمها أصلاً</li><li>تأمل من 200 إلى 300 كلمة</li></ul></div><div class="card"><b style="color:var(--coral)">ما ليست</b><ul style="margin:6px 0;padding-inline-start:20px"><li>ليست تشخيصاً للطلاب ولا تصنيفاً لهم</li><li>لا أسماء حقيقية ولا معلومات شخصية</li><li>لا تحتاج استراتيجية جديدة</li><li>لا توجد إجابة واحدة صحيحة</li></ul></div></div>
+ <div class="sec-h"><span class="num">1</span><h3>شاهد معلماً نفّذها</h3></div><div class="tabs">${Object.entries(STORY2).map(([k,v])=>`<button class="btn sm ${t.story===k?'on':''}" data-story="${k}">${v.s}</button>`).join('')}</div>
+ <div class="card white" style="margin-top:8px"><b>${st.who}</b><ol style="margin:8px 0;padding-inline-start:22px">${st.days.map(d=>`<li>${d}</li>`).join('')}</ol><p class="muted">مثال توضيحي.</p></div>
+ <div class="sec-h"><span class="num">2</span><h3>بطاقة خطتي</h3></div><div class="card white stack">
+ <div><span class="muted">هدفي</span><p>${h(S.d.goal.text||'لم تصغ هدفك بعد، ارجع إلى «من المرآة إلى الهدف».')}</p></div>
+ <div class="split"><div><label for="tcl">الفصل</label><input type="text" id="tcl" data-bind="task.cls" placeholder="مثال: 5/2" value="${h(t.cls)}"></div><div><label for="tdt">موعد الحصة</label><input type="text" id="tdt" data-bind="task.date" placeholder="مثال: الثلاثاء، الحصة الثالثة" value="${h(t.date)}"></div></div>
+ <div><span class="muted">الطلاب الذين سألاحظهم (برموز فقط)</span>${t.stu.map((s,i)=>`<div class="card" style="margin-top:8px;padding:10px"><b>الطالب (${s.k})</b><div class="q" style="margin-top:6px">${PATS.map(p=>`<button class="btn sm ${s.p===p?'on':''}" data-tstu="${i}:${p}">${p}</button>`).join('')}</div></div>`).join('')}
+ <div class="row" style="margin-top:8px">${t.stu.length<4?'<button class="btn sm" data-tstuadd>+ طالب رابع</button>':''}${t.stu.length>3?'<button class="btn sm" data-tstudel>حذف الطالب الرابع</button>':''}</div></div>
+ <div><span class="muted">استراتيجيات أستخدمها عادة وسأحللها (واحدة أو اثنتان)</span><div class="opts" style="margin-top:6px">${USTRAT.map(x=>{const on=t.us.includes(x);return `<button class="opt ${on?'on':''}" data-tus="${h(x)}"><span class="box">${on?'✓':''}</span><span>${x}</span></button>`}).join('')}</div></div></div>
+ <div class="sec-h"><span class="num">3</span><h3>اشرحها لزميلك في 30 ثانية</h3></div><p>«من الطلاب الذين ستلاحظهم؟ وأي استراتيجية ستحلل؟» إن استطعت شرحها بوضوح فأنت جاهز.</p><div class="row"><span class="tmr" id="mini">00:30</span><button class="btn sm" data-mini="30">ابدأ</button></div>
+ <button class="opt ${t.teach?'on':''}" data-tog="task.teach" style="margin-top:10px"><span class="box">${t.teach?'✓':''}</span><span>زميلي فهم خطتي</span></button>
+ ${t.ready?'<p style="margin-top:14px"><span class="chip ok">خطتك جاهزة ✓ ستجدها في «مهمتي» طوال الأيام الخمسة</span></p>':`<button class="btn pri" style="width:100%;margin-top:14px" data-pready ${t.teach&&t.cls&&t.stu.filter(s=>s.p).length>=3&&t.us.length?'':'disabled'}>خطتي جاهزة</button><p class="muted">يُفعّل بعد كتابة الفصل، وتحديد نمط 3 طلاب، واختيار استراتيجية، وتأكيد زميلك.</p>`}${doneBtn('ptask')}`;
+}
+
+/* ===== مهمتي ===== */
+function myTaskPK(){
+ const t=S.d.task;const o=S.obs2;
+ const ST=['لم يخطط','خطط','طبّق','سلّم'];const idx=ST.indexOf(t.status);
+ const CH=[['a','ذكرت هدفي وربطته بمفهوم من الحقيبة'],['b','خريطة لـ3 أو 4 طلاب برموز لا بأسماء'],['c','لكل طالب: كيف يشارك، وما يدعمه أو يعيقه، ونوع التحدي'],['d','حللت استراتيجية أو اثنتين: من تخدم ومن لا تخدم وكيف أعدلها'],['e','تأمل من 200 إلى 300 كلمة يجيب عن الأسئلة الثلاثة'],['f','أجبت عن أسئلة التقويم الذاتي من الأدلة لا من الانطباع'],['g','كتبت خطوة محددة سأجربها في المرة القادمة']];
+ const nCh=CH.filter(([k])=>t.check[k]).length;
+ const stu=t.stu.filter(s=>s.p);
+ return `<div class="band">${RIP}<div class="wrap"><div class="hero" style="padding-top:22px"><p class="soft" style="margin:0">${h(PACK.short)}</p><h1>مهمتي</h1><p>خريطة تفاعل لطلاب قليلين، وتحليل استراتيجية تستخدمها، وتأمل قصير. ارفعها في نمو خلال خمسة أيام دراسية من جلستك.</p>
+ <div class="steps" style="margin-top:12px">${ST.slice(1).map((s,i)=>`<i class="${idx>i?'on':''}"></i>`).join('')}</div><div class="row sp soft" style="font-size:13px"><span>خططت</span><span>لاحظت</span><span>سلّمت</span></div></div></div></div>
+ <div class="wrap">
+ <div class="sec-h"><span class="num">1</span><h3>قبل الحصة</h3></div><div class="card"><p><span class="muted">هدفي:</span> ${h(S.d.goal.text||'لم يُصغ بعد')}</p><p><span class="muted">الحصة:</span> ${h(t.cls||'…')} · ${h(t.date||'…')}</p><p><span class="muted">الطلاب:</span> ${stu.length?stu.map(s=>`(${s.k}) ${h(s.p)}`).join('، '):'…'}</p><p><span class="muted">سأحلل:</span> ${h(t.us.join('، ')||'…')}</p><p class="muted">تذكير: رموز فقط، لا أسماء حقيقية ولا معلومات شخصية.</p></div>
+ <div class="sec-h"><span class="num">2</span><h3>أثناء الحصة أو بعدها مباشرة</h3></div><p class="muted">بطاقة ملاحظة لكل طالب. ما تكتبه هنا يبقى على جهازك فقط ويدخل قالب تقريرك.</p>
+ <div class="stack">${(stu.length?stu:[{k:'أ',p:''}]).map((s,i)=>{const key='abcd'[i];const x=o[key]||{};return `<div class="card"><b>الطالب (${s.k})</b> <span class="chip">${h(s.p||'')}</span>
+ <label style="margin-top:8px">كيف شارك؟</label><textarea data-obs2="${key}.how">${h(x.how)}</textarea>
+ <label style="margin-top:8px">ما الذي دعم تفاعله أو أعاقه؟</label><textarea data-obs2="${key}.sup">${h(x.sup)}</textarea>
+ <div style="margin-top:8px"><span class="muted">نوع التحدي</span><div class="q" style="margin-top:4px">${CHTYPE.map(c=>`<button class="btn sm ${x.ch===c?'on':''}" data-och="${key}:${c}">${c}</button>`).join('')}</div></div></div>`}).join('')}</div>
+ <div class="card stack" style="margin-top:12px"><b>الاستراتيجية التي حللتها: ${h(t.us.join('، ')||'…')}</b>
+ <div><label>من خدمته من الطلاب؟ وكيف؟</label><textarea data-obs2="st.help">${h(o.st.help)}</textarea></div>
+ <div><label>من لم تخدمه بالقدر نفسه؟ ولماذا؟</label><textarea data-obs2="st.not">${h(o.st.not)}</textarea></div>
+ <div><label>كيف أعدّلها لتدعمهم بصورة أفضل؟</label><textarea data-obs2="st.adapt">${h(o.st.adapt)}</textarea></div>
+ <button class="btn sec" data-tstat="طبّق">أنهيت الملاحظة</button></div>
+ <div class="sec-h"><span class="num">3</span><h3>بعد الحصة: اكتب تقريرك</h3></div><div class="card stack"><p>نزّل القالب، وستجد فيه هدفك وخريطة التفاعل وتحليلك مكتوبة مسبقاً. اكتب التأمل (200 إلى 300 كلمة) وأجب عن أسئلة التقويم الذاتي، ثم ارفعه في نمو.</p>
+ <div class="row"><button class="btn pri" data-dl>نزّل قالب التقرير (Word)</button><button class="btn" data-copy="tpl">انسخ نص القالب</button></div>
+ <details><summary class="muted" style="cursor:pointer">أسئلة التأمل الثلاثة</summary><ol style="padding-inline-start:22px">${RQ2.map(q=>`<li>${q}</li>`).join('')}</ol></details>
+ <details><summary class="muted" style="cursor:pointer">أسئلة التقويم الذاتي الخمسة</summary><ol style="padding-inline-start:22px">${TQ2.map(q=>`<li>${q[0]}</li>`).join('')}</ol></details></div>
+ <div class="sec-h"><span class="num">4</span><h3>قبل الرفع: فحص دقيقة</h3></div><div class="card"><div class="opts">${CH.map(([k,l])=>`<button class="opt ${t.check[k]?'on':''}" data-chk="${k}"><span class="box">${t.check[k]?'✓':''}</span><span>${l}</span></button>`).join('')}</div>
+ <p style="margin-top:10px" class="${nCh===CH.length?'':'muted'}">${nCh===CH.length?'تقريرك يغطي كل ما ينظر إليه المدرب. ارفعه في نمو.':`غطّيت ${nCh} من ${CH.length}. ${CH.filter(([k])=>!t.check[k]).map(([,l])=>'راجع: '+l).slice(0,1).join('')}`}</p>
+ <button class="btn sec" style="margin-top:8px" data-tstat="سلّم">رفعت التقرير في نمو</button> ${t.status==='سلّم'?'<span class="chip ok">مبروك، أنجزت مهمتك ✓</span>':''}</div>
+ <button class="btn pri" style="width:100%;margin-top:22px" data-tv="paths">العودة إلى الصفحة الرئيسية</button></div>`;
+}
+function tplTextPK(){
+ const t=S.d.task,o=S.obs2;const stu=t.stu.filter(s=>s.p);
+ return `تقرير مهمة التأمل والتعلم\n${PK2.name}\nالمعلم: ${S.me.name}\n\nهدفي الشخصي: ${S.d.goal.text}\nالحصة: ${t.cls} - ${t.date}\n\nالجزء الأول: خريطة التفاعل\n`+
+ stu.map((s,i)=>{const x=o['abcd'[i]]||{};return `الطالب (${s.k}) - ${s.p}\n- كيف يشارك: ${x.how||''}\n- ما يدعم تفاعله أو يعيقه: ${x.sup||''}\n- نوع التحدي: ${x.ch||''}`}).join('\n')+
+ `\n\nالجزء الثاني: الاستراتيجيات (${t.us.join('، ')})\n- من خدمت: ${o.st.help}\n- من لم تخدم ولماذا: ${o.st.not}\n- كيف أعدّلها: ${o.st.adapt}\n\nالجزء الثالث: التأمل (200 إلى 300 كلمة)\n`+RQ2.map((q,i)=>`${i+1}. ${q}\n\n`).join('')+`\nالتقويم الذاتي\n`+TQ2.map((q,i)=>`${i+1}. ${q[0]}\n\n`).join('');
+}
+function tplDocPK(){
+ const t=S.d.task,o=S.obs2;const stu=t.stu.filter(s=>s.p);const p=s=>`<p>${h(s)}</p>`;const sp='<p>&nbsp;</p><p>&nbsp;</p>';
+ return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:Arial;direction:rtl;font-size:12pt}h1{font-size:16pt;color:#0f4c55}h2{font-size:13pt;color:#0f4c55;margin-top:16pt}.g{color:#666;font-size:10pt}td,th{border:1px solid #bbb;padding:5pt;vertical-align:top;font-size:11pt}th{background:#e6f3f2}</style></head><body dir="rtl"><h1>تقرير مهمة التأمل والتعلم</h1>${p(PK2.name)}${p('المعلم: '+S.me.name)}${p('هدفي الشخصي: '+(S.d.goal.text||''))}${p('الحصة: '+t.cls+' - '+t.date)}
+ <h2>الجزء الأول: خريطة التفاعل</h2><p class="g">رموز فقط، دون أسماء حقيقية أو معلومات شخصية. ملاحظة وتعرّف، لا تشخيص ولا تصنيف.</p>
+ <table style="border-collapse:collapse;width:100%"><tr><th>الطالب</th><th>كيف يشارك عادة؟</th><th>ما يدعم تفاعله أو يعيقه</th><th>نوع التحدي</th></tr>${(stu.length?stu:[{k:'أ',p:''},{k:'ب',p:''},{k:'ج',p:''}]).map((s,i)=>{const x=o['abcd'[i]]||{};return `<tr><td>(${h(s.k)}) ${h(s.p)}</td><td>${h(x.how)}</td><td>${h(x.sup)}</td><td>${h(x.ch)}</td></tr>`}).join('')}</table>
+ <h2>الجزء الثاني: الاستراتيجيات وإجراءات المعلم</h2>${p('الاستراتيجية: '+t.us.join('، '))}<table style="border-collapse:collapse;width:100%"><tr><th>من خدمت؟ وكيف؟</th><td>${h(o.st.help)}</td></tr><tr><th>من لم تخدم بالقدر نفسه؟ ولماذا؟</th><td>${h(o.st.not)}</td></tr><tr><th>كيف أعدّلها؟</th><td>${h(o.st.adapt)}</td></tr></table>
+ <h2>الجزء الثالث: التأمل المكتوب (200 إلى 300 كلمة)</h2>${RQ2.map((q,i)=>`<p><b>${i+1}. ${h(q)}</b></p>${sp}`).join('')}
+ <h2>التقويم الذاتي</h2>${TQ2.map((q,i)=>`<p><b>${i+1}. ${h(q[0])}</b></p><p class="g">يقابل في سلم التقدير: ${h(q[1])}</p>${sp}`).join('')}</body></html>`;
+}
+
+/* ===== الغرف ===== */
+S.room={id:null,act:null,kind:null,data:null,after:0,msgs:[],list:null,pairs:null,showAll:false,edited:{},timer:null};
+const RT={}; // مؤقتات حفظ الخانات
+const roomFields=act=>act==='opening'?OPEN_F:act==='imap'?IMAP_F:PLAN_F;
+function roomBox(){return document.getElementById('room')}
+async function roomInit(){
+ const el=roomBox();if(!el)return stopRoom();const act=el.dataset.room,kind=el.dataset.kind;
+ if(S.room.act!==act){S.room=Object.assign(S.room,{id:null,act,kind,data:null,after:0,msgs:[],list:null,pairs:null,edited:{}})}
+ try{if(!S.room.id){S.room.id=await rpc('t_my_room',{p_code:S.me.code,p_pack:PK,p_act:act})}
+  if(S.room.id){S.room.after=0;S.room.msgs=[];await roomPull(true)}else await roomListPull(true)}catch(e){setNet(false)}
+ clearInterval(S.room.timer);S.room.timer=setInterval(roomTick,3000);
+}
+function stopRoom(){clearInterval(S.room.timer);S.room.timer=null}
+async function roomTick(){if(document.hidden)return;if(!roomBox()||S.tv!=='act')return stopRoom();try{if(S.room.id)await roomPull(false);else await roomListPull(false)}catch(e){setNet(false)}}
+async function roomListPull(force){
+ const el=roomBox();if(!el)return;
+ if(S.room.kind==='pair'){S.room.pairs=await rpc('t_pair_list',{p_code:S.me.code,p_pack:PK,p_act:S.room.act});if(force||!typing())el.innerHTML=pairListHtml();return}
+ S.room.list=await rpc('t_rooms',{p_code:S.me.code,p_pack:PK,p_act:S.room.act});el.innerHTML=roomListHtml();
+}
+async function roomPull(force){
+ const r=await rpc('t_room',{p_code:S.me.code,p_room:S.room.id,p_after:S.room.after});setNet(true);
+ if(!r){S.room.id=null;S.room.data=null;return roomListPull(true)}
+ S.room.data=r;if(r.msgs.length){S.room.msgs=S.room.msgs.concat(r.msgs);S.room.after=r.msgs[r.msgs.length-1].id}
+ if(S.room.act==='plan'){const pl={};PLAN_F.forEach(([k])=>pl[k]=r.card[k]||'');if(JSON.stringify(pl)!==JSON.stringify(S.d.plan)){S.d.plan=pl;save()}}
+ const el=roomBox();if(!el)return;
+ if(force||!el.querySelector('.roomcard')){el.innerHTML=roomHtml();scrollChat();return}
+ // تحديث جزئي دون فقدان التركيز
+ roomFields(S.room.act).forEach(([k])=>{const i=el.querySelector(`[data-rf="${k}"]`);if(i&&document.activeElement!==i&&!RT[k]&&i.value!==(r.card[k]||''))i.value=r.card[k]||''});
+ const mem=el.querySelector('#rmem');if(mem)mem.innerHTML=membersHtml();
+ const pv=el.querySelector('#rprev');if(pv)pv.innerHTML=planPreview(r.card);
+ if(r.msgs.length){const c=el.querySelector('#rchat');if(c){c.innerHTML=chatHtml();scrollChat()}}
+}
+const scrollChat=()=>{const c=document.getElementById('rchat');if(c)c.scrollTop=c.scrollHeight};
+const membersHtml=()=>{const r=S.room.data;return r.members.map(m=>`<span class="chip ${m.me?'ok':''}">${h((m.name||'').split(' ').slice(0,2).join(' '))}${m.me?' (أنت)':''}</span>`).join('')+(r.pending&&r.pending.length?` <span class="chip">بانتظار: ${r.pending.map(h).join('، ')}</span>`:'')};
+const chatHtml=()=>S.room.msgs.length?S.room.msgs.map(m=>`<div class="msg ${m.me?'me':''}"><small>${h((m.name||'').split(' ')[0])}</small>${h(m.body)}</div>`).join(''):'<p class="muted" style="margin:0">لا رسائل بعد. الشات لتدوين الأفكار السريعة، والنقاش الأساسي بالحديث.</p>';
+function roomListHtml(){
+ const L=S.room.list||{n:5,rooms:[]};const by={};(L.rooms||[]).forEach(r=>by[r.label]=r);
+ return `<div class="card"><b>اختر غرفة طاولتك</b><p class="muted">رقم الغرفة هو رقم طاولتك في القاعة.</p><div class="rooms">${Array.from({length:L.n},(_,i)=>String(i+1)).map(l=>{const r=by[l];const mem=r?r.members:[];
+ return `<button class="roombtn" data-rjoin="${l}"><b>غرفة ${l}</b><small>${mem.length?mem.map(n=>h(n.split(' ')[0])).join('، '):'فارغة'}</small></button>`}).join('')}</div></div>`;
+}
+function fieldHtml([k,l,ph,big],card){const v=h(card[k]||'');
+ return `<div><label for="rf-${k}">${l}</label>${big?`<textarea id="rf-${k}" data-rf="${k}" placeholder="${ph}" rows="2">${v}</textarea>`:`<input type="text" id="rf-${k}" data-rf="${k}" placeholder="${ph}" value="${v}">`}${S.room.act==='imap'&&k!=='tb'&&(S.d.imap[k]||[]).length?`<button class="btn sm" style="margin-top:6px" data-raddmine="${k}">أضف اختياراتي</button>`:''}${S.room.act==='plan'&&k==='strat'?`<div class="q" style="margin-top:6px">${(S.d.basket.length?S.d.basket:PSTRAT[0][1].map(x=>x[0]).concat(PSTRAT[2][1].map(x=>x[0]))).slice(0,10).map(x=>`<button class="btn sm" data-rpick="${h(x)}">${h(x)}</button>`).join('')}</div>`:''}</div>`}
+function planPreview(c){const g=k=>h(c[k]||'…');
+ return `<b>خطة الجزء النشط</b><p class="muted">${g('lesson')}</p><table class="tbl"><tbody><tr><td>الهدف</td><td>${g('aim')}</td></tr><tr><td>الاستراتيجية</td><td>${g('strat')}</td></tr><tr><td>خيار للطلاب</td><td>${g('choice')}</td></tr><tr><td>التحقق من التعلم</td><td>${g('check')}</td></tr><tr><td>النمذجة أو السقالة</td><td>${g('scaf')}</td></tr></tbody></table>`}
+function roomHtml(){
+ const r=S.room.data;const F=roomFields(S.room.act);const pair=r.kind==='pair';
+ return `<div class="roomcard"><div class="row sp"><b>${pair?'غرفتكما الثنائية':'غرفة '+h(r.label)}</b><button class="btn sm" data-rleave>${pair?'إلغاء الشراكة':'غيّر الغرفة'}</button></div>
+ <div class="row" id="rmem" style="margin:8px 0">${membersHtml()}</div>
+ ${pair&&r.members.length<2?'<p class="muted">ابدأ الكتابة الآن، وسيرى زميلك كل شيء عند قبوله الدعوة.</p>':''}
+ <div class="card white stack"><b>${pair?'الخطة المشتركة':'بطاقة المجموعة'}</b><p class="muted" style="margin:0">يكتب فيها أي عضو، ويراها الجميع تتحدث أمامهم.</p>${F.map(f=>fieldHtml(f,r.card)).join('')}</div>
+ ${pair?`<div class="card white" id="rprev" style="margin-top:10px">${planPreview(r.card)}</div>`:''}
+ <div class="card" style="margin-top:10px"><b>شات ${pair?'الغرفة':'المجموعة'}</b><div class="chat" id="rchat">${chatHtml()}</div><div class="row" style="flex-wrap:nowrap;margin-top:8px"><input type="text" id="rmsg" maxlength="400" placeholder="فكرة سريعة…"><button class="btn sec" data-rmsg>أرسل</button></div></div></div>`;
+}
+function pairListHtml(){
+ const P=S.room.pairs;if(!P)return '<p class="muted">جارٍ التحميل…</p>';
+ if(!P.subject)return `<div class="card"><b>ما تخصصك؟</b><p class="muted">نسأل مرة واحدة لنعرض لك زملاء مادتك.</p><div class="q" style="margin-top:8px">${SUBJ.map(s=>`<button class="btn sm" data-psubj="${s}">${s}</button>`).join('')}</div></div>`;
+ const free=P.people.filter(p=>!p.busy);const same=free.filter(p=>p.subject===P.subject);const list=S.room.showAll?free:same;
+ return `${P.invites.length?`<div class="card" style="border-color:var(--coral);margin-bottom:10px"><b>دعوات وصلتك</b>${P.invites.map(i=>`<div class="row sp" style="margin-top:8px"><span>${i.names.map(h).join('، ')}</span><button class="btn pri sm" data-pacc="${i.room}">قبول</button></div>`).join('')}</div>`:''}
+ <div class="card"><div class="row sp"><b>زملاء ${S.room.showAll?'المجموعة':h(P.subject)}</b><button class="btn sm" data-psubj="">تخصصي: ${h(P.subject)} ✎</button></div>
+ ${list.length?`<div class="stack" style="margin-top:10px;gap:8px">${list.map(p=>`<div class="row sp"><span>${h(p.name)} ${p.subject&&p.subject!==P.subject?`<small class="muted">(${h(p.subject)})</small>`:''}</span>${p.invited?'<span class="chip">أُرسلت الدعوة</span>':`<button class="btn sec sm" data-pinv="${p.code}">ادعُه</button>`}</div>`).join('')}</div>`:`<p class="muted" style="margin-top:8px">${S.room.showAll?'لا يوجد زملاء متاحون الآن.':'لا يوجد زميل متاح من تخصصك الآن.'}</p>`}
+ <button class="btn sm" style="margin-top:10px" data-pall>${S.room.showAll?'اعرض زملاء تخصصي فقط':'زميل من تخصص قريب'}</button></div>`;
+}
+
+/* ===== التفاعل الخاص بالحقيبة ===== */
+function pkInput(el){
+ if(el.dataset.obs2){const [a,b]=el.dataset.obs2.split('.');S.obs2[a]=S.obs2[a]||{};S.obs2[a][b]=el.value;saveObs2();return true}
+ if(el.dataset.rf){const k=el.dataset.rf;clearTimeout(RT[k]);RT[k]=setTimeout(async()=>{RT[k]=null;try{await rpc('t_room_set',{p_code:S.me.code,p_room:S.room.id,p_field:k,p_value:el.value});
+   if(S.room.data)S.room.data.card[k]=el.value;const pv=document.getElementById('rprev');if(pv&&S.room.data)pv.innerHTML=planPreview(S.room.data.card);
+   if(!S.room.edited[k]){S.room.edited[k]=1;S.d.g.edits=(S.d.g.edits||0)+1;save()}}catch(e){setNet(false)}},600);return true}
+ return false;
+}
+async function pkClick(el,d,D){
+ if(d.rate){const[k,n]=d.rate.split(':');D.mirror.r[k]=+n;save();return 'render'}
+ if(d.msend!==undefined){const m=D.mirror;if(!m.r.cm||!m.r.ts||!m.r.cc){toast('قيّم المحاور الثلاثة');return 'done'}if(!m.txt.trim()){toast('اكتب جملتك');return 'done'}
+  if(m.share){if(!m.pid)D.g.posts++;await rpc('t_post',{p_code:S.me.code,p_pack:PK,p_wall:'mirror',p_body:m.txt,p_id:m.pid});if(!m.pid){const l=await rpc('t_wall',{p_code:S.me.code,p_pack:PK,p_wall:'mirror'});const x=(l||[]).find(z=>z.mine);m.pid=x?x.id:null}}
+  else if(m.pid){await rpc('t_unpost',{p_code:S.me.code,p_id:m.pid});m.pid=null}
+  m.sent=true;await saveNow();return 'render'}
+ if(d.medit!==undefined){D.mirror.sent=false;save();return 'render'}
+ if(d.mfocus){D.mirror.focus=d.mfocus;save();return 'render'}
+ if(d.need){const[i,o]=d.need.split(':');D.needs.a[i]=o;D.needs.checked=false;save();return 'render'}
+ if(d.ncheck!==undefined){if(Object.keys(D.needs.a).length<NEEDS.length){toast('طابق الممارسات كلها');return 'done'}D.needs.checked=true;save();return 'render'}
+ if(d.isup){const p=d.isup.indexOf(':');const k=d.isup.slice(0,p),v=d.isup.slice(p+1);const L=D.imap[k]||(D.imap[k]=[]);const i=L.indexOf(v);
+  if(i>=0)L.splice(i,1);else if(L.length<3)L.push(v);else{toast('ثلاثة أنواع دعم تكفي');return 'done'}save();const sy=window.scrollY;R();window.scrollTo(0,sy);return 'done'}
+ if(d.tstu){const[i,p]=d.tstu.split(':');D.task.stu[+i].p=p;save();return 'render'}
+ if(d.tstuadd!==undefined){D.task.stu.push({k:'د',p:''});save();return 'render'}
+ if(d.tstudel!==undefined){D.task.stu=D.task.stu.slice(0,3);save();return 'render'}
+ if(d.tus){const i=D.task.us.indexOf(d.tus);if(i>=0)D.task.us.splice(i,1);else if(D.task.us.length<2)D.task.us.push(d.tus);else{toast('واحدة أو اثنتان تكفي');return 'done'}save();return 'render'}
+ if(d.pready!==undefined){D.task.ready=true;D.task.status='خطط';D.done.ptask=true;save();toast('خطتك جاهزة، تجدها في «مهمتي»');return 'render'}
+ if(d.och){const[k,c]=d.och.split(':');S.obs2[k]=S.obs2[k]||{};S.obs2[k].ch=S.obs2[k].ch===c?'':c;saveObs2();return 'render'}
+ if(d.gfinal!==undefined){if(!D.goal.text.trim())return 'done';D.goal.final=true;D.done.pgoal=true;save();toast('اعتُمد هدفك');return 'render'}
+ // الغرف
+ if(d.rjoin){el.disabled=true;const id=await rpc('t_room_join',{p_code:S.me.code,p_pack:PK,p_act:S.room.act,p_label:d.rjoin});if(!id){toast('تعذّر الدخول');return 'done'}
+  S.room.id=id;S.room.after=0;S.room.msgs=[];S.room.edited={};await roomPull(true);return 'done'}
+ if(d.rleave!==undefined){await rpc('t_room_leave',{p_code:S.me.code,p_room:S.room.id});S.room.id=null;S.room.data=null;await roomListPull(true);return 'done'}
+ if(d.rmsg!==undefined){const i=document.getElementById('rmsg');const v=i.value.trim();if(!v)return 'done';i.value='';await rpc('t_room_msg',{p_code:S.me.code,p_room:S.room.id,p_body:v});D.g.msgs=(D.g.msgs||0)+1;save();await roomPull(false);return 'done'}
+ if(d.raddmine){const k=d.raddmine;const i=document.querySelector(`[data-rf="${k}"]`);const add=(D.imap[k]||[]).filter(x=>!i.value.includes(x));if(!add.length)return 'done';i.value=(i.value.trim()?i.value.trim()+'، ':'')+add.join('، ');i.dispatchEvent(new Event('input',{bubbles:true}));return 'done'}
+ if(d.rpick){const i=document.querySelector('[data-rf="strat"]');i.value=d.rpick;i.dispatchEvent(new Event('input',{bubbles:true}));return 'done'}
+ if(d.psubj!==undefined){if(d.psubj===''){S.room.pairs.subject=null;roomBox().innerHTML=pairListHtml();return 'done'}await rpc('t_set_subject',{p_code:S.me.code,p_subject:d.psubj});await roomListPull(true);return 'done'}
+ if(d.pall!==undefined){S.room.showAll=!S.room.showAll;roomBox().innerHTML=pairListHtml();return 'done'}
+ if(d.pinv){el.disabled=true;const id=await rpc('t_pair_invite',{p_code:S.me.code,p_pack:PK,p_act:'plan',p_to:d.pinv});if(!id){toast('تعذّرت الدعوة');return 'done'}
+  toast('وصلت الدعوة لزميلك');S.room.id=id;S.room.after=0;S.room.msgs=[];await roomPull(true);return 'done'}
+ if(d.pacc){const ok=await rpc('t_pair_accept',{p_code:S.me.code,p_room:+d.pacc});if(!ok){toast('امتلأت الغرفة أو أُلغيت الدعوة');await roomListPull(true);return 'done'}
+  S.room.id=+d.pacc;S.room.after=0;S.room.msgs=[];await roomPull(true);toast('انضممت إلى زميلك');return 'done'}
+ // المدرب
+ if(d.tract){S.tr.ract=d.tract;S.tr.rooms=null;loadRooms();return 'render'}
+ if(d.trn){const n=Math.max(1,Math.min(12,((S.tr.dash.cohort.room_n)||5)+(+d.trn)));await rpc('tr_room_n',{p_key:S.tr.key,p_cohort:S.tr.cohort,p_n:n});S.tr.dash.cohort.room_n=n;return 'render'}
+ if(d.trdel){await rpc('tr_msg_del',{p_key:S.tr.key,p_id:+d.trdel});await loadRooms();return 'done'}
+ if(d.trspot){const id=+d.trspot;let sp=(S.tr.dash.cohort.spot||[]).slice();sp=sp.includes(id)?sp.filter(x=>x!==id):sp.concat(id);await rpc('tr_spot',{p_key:S.tr.key,p_cohort:S.tr.cohort,p_ids:sp});S.tr.dash.cohort.spot=sp;toast(sp.includes(id)?'ستظهر على الشاشة':'أُزيلت من الشاشة');return 'render'}
+ return null;
+}
+
+/* ===== المدرب: الغرف ===== */
+S.tr.ract=S.tr.ract||'opening';S.tr.rooms=null;
+async function loadRooms(){try{S.tr.rooms=await rpc('tr_rooms',{p_key:S.tr.key,p_cohort:S.tr.cohort,p_pack:PK,p_act:S.tr.ract});if(S.mode==='trainer'&&S.tr.tab==='rooms'&&!typing())R()}catch(e){}}
+function trRooms(r,c){
+ if(!PACKS[PK].rooms)return '<div class="card"><p>لا توجد غرف في هذه الحقيبة.</p></div>';
+ const A=[['opening','الدقيقة الأولى'],['imap','خريطة التفاعل'],['plan','الجزء النشط (ثنائي)']];const act=S.tr.ract;const L=S.tr.rooms;
+ if(!L)setTimeout(loadRooms,0);
+ const F=roomFields(act);const spot=c.spot||[];
+ let extra='';
+ if(act==='plan'&&L){const inRoom=new Set(L.flatMap(x=>x.members.map(m=>m.name)));const alone=r.filter(x=>!inRoom.has(x.name));
+  extra=`<div class="card" style="margin-bottom:12px"><b>عدد الأزواج: ${L.filter(x=>x.members.length>1).length}</b>${alone.length?`<p class="muted" style="margin-top:6px">لم يجدوا شريكاً بعد: ${alone.map(x=>h(x.name)).join('، ')}</p>`:''}</div>`}
+ return `<div class="row" style="margin-bottom:12px">${A.map(([k,l])=>`<button class="btn sm ${act===k?'on':''}" data-tract="${k}">${l}</button>`).join('')}</div>
+ ${act!=='plan'?`<div class="card row sp" style="margin-bottom:12px"><span>عدد الغرف لـ${h(c.name)}</span><span class="row"><button class="btn sm" data-trn="-1">−</button><b>${c.room_n||5}</b><button class="btn sm" data-trn="1">+</button></span></div>`:''}${extra}
+ ${!L?'<p class="muted">جارٍ التحميل…</p>':!L.length?'<div class="card"><p>لم يدخل أحد الغرف بعد.</p></div>':`<div class="trrooms">${L.map(x=>{const filled=F.filter(([k])=>(x.card[k]||'').trim()).length;
+ return `<div class="card white"><div class="row sp"><b>${x.kind==='pair'?x.members.map(m=>h(m.name.split(' ')[0])).join(' و'):'غرفة '+h(x.label)}</b><span class="chip ${filled===F.length?'ok':''}">${filled}/${F.length}</span></div>
+ ${x.kind==='group'?`<p class="muted" style="margin:4px 0">${x.members.map(m=>h(m.name)).join('، ')||'فارغة'}</p>`:`<p class="muted" style="margin:4px 0">${h([...new Set(x.members.map(m=>m.subject).filter(Boolean))].join('، '))}</p>`}
+ ${act==='plan'?`<button class="btn sm ${spot.includes(x.id)?'on':''}" data-trspot="${x.id}">${spot.includes(x.id)?'معروضة على الشاشة ✓':'اعرض على الشاشة'}</button>`:''}
+ <details style="margin-top:8px"><summary class="muted" style="cursor:pointer">البطاقة</summary><div style="margin-top:6px">${F.map(([k,l])=>`<p><small class="muted">${l}</small><br>${h(x.card[k]||'—')}</p>`).join('')}</div></details>
+ <details style="margin-top:4px"><summary class="muted" style="cursor:pointer">الشات (${x.msgs.length})</summary><div style="margin-top:6px">${x.msgs.map(m=>`<div class="row sp" style="flex-wrap:nowrap"><span><small class="muted">${h(m.name.split(' ')[0])}:</small> ${h(m.body)}</span><button class="btn sm" data-trdel="${m.id}" aria-label="حذف">×</button></div>`).join('')||'<p class="muted">لا رسائل</p>'}</div></details></div>`}).join('')}</div>`}`;
+}
+
+/* ===== شاشة العرض ===== */
+async function pkScreenLoad(){
+ const a=S.live;if(['opening','imap','plan'].includes(a))return {act:a,rooms:await rpc('tr_rooms',{p_key:S.tr.key,p_cohort:S.tr.cohort,p_pack:PK,p_act:a})||[]};return null;
+}
+function pkScreenTop(a,r){
+ if(a.id!=='mirror')return '';const rs=r.map(x=>x.d.mirror&&x.d.mirror.sent?x.d.mirror.r:null).filter(Boolean);
+ const avg=k=>rs.length?(rs.reduce((s,x)=>s+(x[k]||0),0)/rs.length):0;
+ return `<div class="card" style="margin-top:28px;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:#fff"><h2>مرآة المجموعة (${rs.length} معلماً)</h2>${DOMS.map(([k,l])=>`<div class="row sp" style="margin-top:12px;font-size:20px"><span>${l}</span><b>${avg(k).toFixed(1)} / 5</b></div><div class="bar" style="background:rgba(255,255,255,.2);height:14px"><span style="width:${avg(k)*20}%;background:#f2785c"></span></div>`).join('')}</div>`;
+}
+function pkScreenExtra(a){
+ const X=S.scExtra;if(!X||X.act!==a.id)return '';const F=roomFields(a.id);
+ let L=X.rooms;if(a.id==='plan'){const sp=S.tr.dash.cohort.spot||[];L=L.filter(x=>sp.includes(x.id));if(!L.length)return '<p style="color:#b9dedb;margin-top:28px;font-size:20px">ستظهر هنا الخطط التي يختارها المدرب للنقاش.</p>'}
+ else L=L.filter(x=>x.members.length);
+ return `<div class="scrooms">${L.map(x=>`<section class="scpane"><h2>${x.kind==='pair'?x.members.map(m=>h(m.name.split(' ')[0])).join(' و'):'غرفة '+h(x.label)}</h2>${F.map(([k,l])=>(x.card[k]||'').trim()?`<p><small>${l}</small><br>${h(x.card[k])}</p>`:'').join('')}</section>`).join('')}</div>`;
+}
+
+/* ===== السجل ===== */
+Object.assign(ACT_R,{pnomu:aPNomu,mirror:aMirror,opening:aOpening,needs:aNeeds,imap:aImap,pstrat:aPStrat,plan:aPlan,pgoal:aGoal,ptask:aPTask});
+const PACKS={
+ al:{PACK,ACTS,CONCEPTS,CHALL,EVID,STORY,FAC,TQ,SHORT,BADGES,blank:blankAL},
+ pk:{PACK:PK2,ACTS:ACTS2,CONCEPTS:CONCEPTS2,CHALL:CHALL2,EVID:EVID2,STORY:STORY2,FAC:FAC2,TQ:TQ2,SHORT:SHORT2,BADGES:BADGES2,blank:blankPK,rooms:true,
+  KW:/إجراء|توقعات|زاوج|بطاقات|بطاقة الخروج|أدوار|دور محدد|سقال|نمذج|اللوحات|جيجسو|تمايز|انتظار|اختيار|تفاعل|حوار|استرجاع|استقصاء|مشكلات/,
+  goal0:pGoal0,goalEx:PGOALEX,goalIntro:'هدفك يولد من المسافة بين مرآتك في بداية الجلسة وما تعلمته فيها. ست خطوات قصيرة.',
+  myTask:myTaskPK,tplDoc:tplDocPK,tplText:tplTextPK,click:pkClick,clickKeys:["gfinal", "isup", "medit", "mfocus", "msend", "ncheck", "need", "och", "pacc", "pall", "pinv", "pready", "psubj", "raddmine", "rate", "rjoin", "rleave", "rmsg", "rpick", "tract", "trdel", "trn", "trspot", "tstu", "tstuadd", "tstudel", "tus"],input:pkInput,after:roomInit,
+  walls:{mirror:['mirror']},SCW:{mirror:'أكثر ما يشغلنا في صفوفنا'},screenLoad:pkScreenLoad,screenTop:pkScreenTop,screenExtra:pkScreenExtra}};
+
 /* ===== البدء ===== */
 {
  const qs=new URLSearchParams(location.search);
- if(qs.has('trainer')){S.mode='trainer';trBoot();startTrainerPoll()}
- else if(qs.has('screen')){S.mode='screen';screenLoad();scPoll=setInterval(()=>{if(!document.hidden)screenLoad()},5000)}
+ if(qs.has('trainer')){S.mode='trainer';setPack(S.tr.pack);trBoot();startTrainerPoll()}
+ else if(qs.has('screen')){S.mode='screen';setPack(S.tr.pack);screenLoad();scPoll=setInterval(()=>{if(!document.hidden)screenLoad()},5000)}
  else teacherBoot();
 }
 
