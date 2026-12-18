@@ -206,6 +206,15 @@ textarea{min-height:96px;resize:vertical}
 .scrooms .scpane small{color:#b9dedb;font-size:14px}
 .nomu-link{width:100%;text-decoration:none}a.btn{text-decoration:none;color:inherit}a.btn.pri{color:#fff}
 .nomu-app{display:block;text-align:center;margin-top:8px;font-size:14px;color:var(--lagoon)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.chartbox{position:relative;height:280px;margin-top:8px;direction:ltr}
+.heat{border-collapse:collapse;font-size:12px;width:100%}
+.heat th,.heat td{border:1px solid var(--line);padding:3px 4px;text-align:center;min-width:22px}
+.heat tbody th{text-align:start;white-space:nowrap;font-weight:600;background:var(--bg);position:sticky;inset-inline-start:0}
+.heat thead th{font-weight:400;color:var(--soft);white-space:nowrap}
+.heat td{color:#fff;font-weight:700}
+.heat.tch td{color:#fff}
+.heat.tch tbody th small{color:var(--soft);font-weight:400}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 </head>
@@ -306,10 +315,11 @@ const S={mode:'teacher',tv:'loading',act:null,me:null,d:{},data:{},obs:LS.get('t
 let saveT=null,saving=false;
 const dirty=new Set();
 const lsKey=pk=>'taamul-d-'+S.me.code+(pk==='al'?'':'-'+pk);
-function save(){if(!S.me)return;checkBadges();S.data[PK]=S.d;LS.set(lsKey(PK),S.d);dirty.add(PK);clearTimeout(saveT);saveT=setTimeout(push,700)}
+function stampDone(){const d=S.d;if(!d||!d.done)return;d.doneAt=d.doneAt||{};for(const k in d.done)if(d.done[k]&&!d.doneAt[k])d.doneAt[k]=new Date().toISOString()}
+function save(){if(!S.me)return;stampDone();checkBadges();S.data[PK]=S.d;LS.set(lsKey(PK),S.d);dirty.add(PK);clearTimeout(saveT);saveT=setTimeout(push,700)}
 async function push(){if(saving){clearTimeout(saveT);saveT=setTimeout(push,400);return}saving=true;const list=[...dirty];dirty.clear();
  try{for(const pk of list)await rpc('t_save',{p_code:S.me.code,p_pack:pk,p_data:S.data[pk]});setNet(true)}catch(e){list.forEach(x=>dirty.add(x));setNet(false);clearTimeout(saveT);saveT=setTimeout(push,5000)}saving=false}
-function saveNow(){if(!S.me)return;checkBadges();S.data[PK]=S.d;LS.set(lsKey(PK),S.d);dirty.add(PK);clearTimeout(saveT);return push()}
+function saveNow(){if(!S.me)return;stampDone();checkBadges();S.data[PK]=S.d;LS.set(lsKey(PK),S.d);dirty.add(PK);clearTimeout(saveT);return push()}
 function setPack(id){const c=PACKS[id];if(!c)return;PK=id;PACK=c.PACK;ACTS=c.ACTS;CONCEPTS=c.CONCEPTS;CHALL=c.CHALL;EVID=c.EVID;STORY=c.STORY;FAC=c.FAC;TQ=c.TQ;SHORT=c.SHORT;BADGES=c.BADGES;
  if(S.mode==='teacher'&&S.me){if(!S.data[id])S.data[id]=blank();S.d=S.data[id];LS.set('taamul-pack',id)}}
 function setNet(ok){const n=document.getElementById('net');if(n)n.hidden=ok}
@@ -671,13 +681,14 @@ function rosterRows(){return (S.tr.dash.cards||[]).filter(c=>c.name).map(c=>{con
  goal:(d.goal&&d.goal.text)||'',status:(d.task&&d.task.status)||'لم يخطط',done:d.done||{},q:d.notes&&d.notes.qsent?d.notes.q:''}})}
 function trainer(){
  const D=S.tr.dash;const c=D.cohort;const tb=S.tr.tab;
- const T=[['session','الجلسة']].concat(PACKS[PK].rooms?[['rooms','الغرف']]:[]).concat([['prog','متابعة الإنجاز'],['att','المعلمون'],['goals','الأهداف'],['tasks','المهام'],['cards','البطاقات'],['log','سجلي'],['set','الإعدادات']]);
+ const T=[['session','الجلسة']].concat(PACKS[PK].rooms?[['rooms','الغرف']]:[]).concat([['prog','متابعة الإنجاز'],['att','المعلمون'],['goals','الأهداف'],['tasks','المهام'],['cards','البطاقات'],['log','سجلي'],['stats','التحليلات'],['set','الإعدادات']]);
  const r=rosterRows();
- const body=({session:trSession,rooms:trRooms,prog:trProg,att:trAtt,goals:trGoals,tasks:trTasks,cards:trCards,log:trLog,set:trSet}[tb]||trSession)(r,c);
+ const body=({stats:trStats,session:trSession,rooms:trRooms,prog:trProg,att:trAtt,goals:trGoals,tasks:trTasks,cards:trCards,log:trLog,set:trSet}[tb]||trSession)(r,c);
  app.innerHTML=`<div class="band">${RIP}<div class="wide"><div class="top">${LOGO}<a class="btn sm" href="?screen" target="_blank" rel="noopener" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.4);text-decoration:none">شاشة العرض ↗</a></div><div class="hero" style="padding-bottom:20px"><h1>لوحة المدرب</h1><p>${PACK.name} · ${h(c.name)}، ${h(c.date_label)}</p>
  <div class="row" style="margin-top:12px">${Object.keys(PACKS).map(k=>`<button class="btn sm" data-trpack="${k}" style="${k===PK?'background:#f2785c;color:#fff;border-color:#f2785c':'background:transparent;color:#fff;border-color:rgba(255,255,255,.35)'}">${h(PACKS[k].PACK.short)}</button>`).join('')}</div>
  <div class="row" style="margin-top:12px">${D.cohorts.map(x=>`<button class="btn sm" data-coh="${x.id}" style="${x.id===c.id?`background:#fff;color:${x.color};border-color:#fff`:'background:transparent;color:#fff;border-color:rgba(255,255,255,.35)'}">${h(x.name)}</button>`).join('')}</div></div></div></div>
  <div class="wide dash" style="padding-block:20px"><div class="side"><div class="tabs">${T.map(([k,l])=>`<button class="btn sm ${tb===k?'on':''}" data-tab="${k}">${l}</button>`).join('')}</div><p class="muted" style="margin-top:12px">تتحدث البيانات تلقائياً كل بضع ثوانٍ.</p></div><div>${body}</div></div>${foot()}`;
+ if(S.tr.tab==='stats')setTimeout(drawStats,0);
 }
 const empty=c=>`<div class="card"><h3>${h(c.name)}</h3><p>لم يدخل أحد من هذه المجموعة بعد.</p><p class="muted">تظهر البيانات هنا لحظة مسح المعلمين لبطاقاتهم في جلسة ${h(c.date_label)}.</p></div>`;
 function trSession(r,c){
@@ -762,7 +773,7 @@ function printCards(which){
  setTimeout(()=>window.print(),300);
 }
 let trPoll=null;
-function startTrainerPoll(){clearInterval(trPoll);trPoll=setInterval(()=>{if(!document.hidden&&S.tr.key&&S.tr.tab==='rooms'){loadRooms();return}if(!document.hidden&&S.tr.key&&!['cards','set'].includes(S.tr.tab)&&!S.confirm&&!S.tr.ed&&!S.tr.mv)loadDash(false)},8000)}
+function startTrainerPoll(){clearInterval(trPoll);trPoll=setInterval(()=>{if(S.tr.tab==='stats')return;if(!document.hidden&&S.tr.key&&S.tr.tab==='rooms'){loadRooms();return}if(!document.hidden&&S.tr.key&&!['cards','set'].includes(S.tr.tab)&&!S.confirm&&!S.tr.ed&&!S.tr.mv)loadDash(false)},8000)}
 
 /* ===== شاشة العرض ===== */
 let scPoll=null;
@@ -794,6 +805,7 @@ function getPath(p){return p.split('.').reduce((o,k)=>o[k],S.d)}
 let miniT=null;
 app.addEventListener('input',e=>{
  const el=e.target;
+ if(el.id==='stq'){S.st.q=el.value;document.querySelectorAll('tr[data-n]').forEach(r=>r.hidden=!!el.value.trim()&&!r.dataset.n.includes(el.value.trim()));return}
  if(PACKS[PK].input&&PACKS[PK].input(el))return;
  if(el.dataset.obs){S.obs[el.dataset.obs]=el.value;LS.set('taamul-obs',S.obs);return}
  const b=el.dataset.bind;if(!b)return;setPath(b,el.value);save();
@@ -872,6 +884,10 @@ app.addEventListener('click',async e=>{
   if(k1){S.tr.key=k1;LS.set('taamul-trkey',k1)}toast(k1?'حُفظت البيانات وتغيّرت كلمة المدرب':'حُفظت البيانات');return loadDash(true)}
  else if(d.askdel){S.confirm='del:'+d.askdel;S.tr.ed=S.tr.mv=null}
  else if(d.del){const ok=await rpc('tr_reset',{p_key:S.tr.key,p_code:d.del});S.confirm=null;toast(ok?'حُذف المعلم وأصبحت بطاقته فارغة':'تعذّر الحذف');return loadDash(true)}
+ else if(d.stcoh){S.st.coh=d.stcoh}
+ else if(d.streload!==undefined){S.st.raw=null;return loadStats()}
+ else if(d.stword!==undefined){if(S.st.raw)stDownloadWord();return}
+ else if(d.stxlsx!==undefined){if(S.st.raw)await stDownloadXlsx();return}
  else if(d.sort){S.tr.sort=d.sort}
  else if(d.flt){S.tr.filter=d.flt}
  else if(d.note){const i=document.getElementById('n-'+d.note);if(!i.value.trim())return;await rpc('tr_note',{p_key:S.tr.key,p_code:d.note,p_note:i.value.trim()});toast('وصلت ملاحظتك للمعلم');return loadDash(true)}
@@ -1271,6 +1287,195 @@ const PACKS={
   goal0:pGoal0,goalEx:PGOALEX,goalIntro:'هدفك يولد من المسافة بين مرآتك في بداية الجلسة وما تعلمته فيها. ست خطوات قصيرة.',
   myTask:myTaskPK,tplDoc:tplDocPK,tplText:tplTextPK,click:pkClick,clickKeys:["gfinal", "isup", "medit", "mfocus", "msend", "ncheck", "need", "och", "pacc", "pall", "pinv", "pready", "psubj", "raddmine", "rate", "rjoin", "rleave", "rmsg", "rpick", "tract", "trdel", "trn", "trspot", "tstu", "tstuadd", "tstudel", "tus"],input:pkInput,after:roomInit,
   walls:{mirror:['mirror']},SCW:{mirror:'أكثر ما يشغلنا في صفوفنا'},screenLoad:pkScreenLoad,screenTop:pkScreenTop,screenExtra:pkScreenExtra}};
+
+/* ======================================================================
+   لوحة التحليلات (للمدرب)
+   ====================================================================== */
+S.st={raw:null,coh:'all',loading:false,charts:[],q:''};
+const ST_STATUS=['لم يخطط','خطط','طبّق','سلّم'];
+const ST_COL=['#b9c3d3','#00818d','#c48a00','#1f7a4d'];
+const WALL_ACT={al:{compass:'compass',peer:'strat',doc:'strat'},pk:{mirror:'mirror'}};
+function loadScript(src){return new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`)){const w=()=>window.Chart||src.includes('xlsx')?ok():setTimeout(w,100);return w()}const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+const CHART_JS='https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js';
+const XLSX_JS='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+async function loadStats(){S.st.loading=true;try{const[r]=await Promise.all([rpc('tr_stats',{p_key:S.tr.key}),loadScript(CHART_JS).catch(()=>{})]);S.st.raw=r}catch(e){toast('تعذّر تحميل البيانات')}S.st.loading=false;if(S.mode==='trainer'&&S.tr.tab==='stats')R()}
+
+/* ===== حساب المؤشرات ===== */
+function stModel(pack){
+ const R0=S.st.raw;const P=PACKS[pack];const acts=P.ACTS;
+ const coh=S.st.coh==='all'?null:+S.st.coh;
+ const prog={};R0.progress.filter(p=>p.pack===pack).forEach(p=>prog[p.code]=p.data||{});
+ const allProg={};R0.progress.forEach(p=>{(allProg[p.code]=allProg[p.code]||{})[p.pack]=p.data||{}});
+ const cards=R0.cards.filter(c=>!coh||c.cohort===coh);
+ const people=cards.filter(c=>c.name).map(c=>{const d=Object.assign(P.blank(),prog[c.code]||{});
+  const done=acts.map(a=>!!(d.done&&d.done[a.id]));const pct=Math.round(done.filter(Boolean).length/acts.length*100);
+  const q=quality(Object.assign({text:''},d.goal||{}));
+  return {code:c.code,name:c.name,cohort:c.cohort,subject:c.subject||'',claimed:c.claimed,d,done,pct,q,status:(d.task&&d.task.status)||'لم يخطط',stars:starsFor(d,acts)}});
+ const codes=new Set(people.map(p=>p.code));
+ const posts=R0.posts.filter(x=>x.pack===pack&&codes.has(x.code));
+ const fb=R0.feedback.filter(x=>x.pack===pack&&codes.has(x.from));
+ const msgs=R0.msgs.filter(x=>x.pack===pack&&codes.has(x.code));
+ const rooms=R0.rooms.filter(x=>x.pack===pack&&(!coh||x.cohort===coh));
+ const log=R0.log.filter(l=>l.pack===pack&&(!coh||l.cohort===coh));
+ return {pack,P,acts,coh,cards,people,posts,fb,msgs,rooms,log,allProg};
+}
+function starsFor(d,acts){const g=d.g||{};return acts.filter(a=>d.done&&d.done[a.id]).length+Math.min(g.posts||0,5)+(g.given||[]).length+Math.min((g.msgs||0)+(g.edits||0),5)+(d.goal&&d.goal.final?2:0)+(d.task&&d.task.status==='سلّم'?3:0)}
+const avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:0;
+const pctOf=(n,t)=>t?Math.round(n/t*100):0;
+function countBy(list){const m={};list.filter(Boolean).forEach(x=>m[x]=(m[x]||0)+1);return Object.entries(m).sort((a,b)=>b[1]-a[1])}
+function cohortName(id){const c=(S.st.raw.cohorts||[]).find(x=>x.id===id);return c?c.name:''}
+function kpis(M){const n=M.people.length;
+ return {act:n,cards:M.cards.length,comp:Math.round(avg(M.people.map(p=>p.pct))),gfinal:pctOf(M.people.filter(p=>p.d.goal&&p.d.goal.final).length,n),
+  gq:pctOf(M.people.filter(p=>p.q.score===3).length,n),sub:pctOf(M.people.filter(p=>p.status==='سلّم').length,n),
+  part:M.posts.length+M.fb.length+M.msgs.length,stars:avg(M.people.map(p=>p.stars)).toFixed(1)}}
+function actOfEvent(pack,e,kind){if(kind==='msg')return e.act;if(kind==='fb')return 'gallery';return (WALL_ACT[pack]||{})[e.wall]||null}
+function timeEvents(M){
+ const ev=[];M.posts.forEach(e=>ev.push({t:e.at,a:actOfEvent(M.pack,e,'post')}));M.fb.forEach(e=>ev.push({t:e.at,a:'gallery'}));M.msgs.forEach(e=>ev.push({t:e.at,a:e.act}));
+ M.people.forEach(p=>Object.entries(p.d.doneAt||{}).forEach(([a,t])=>ev.push({t,a,done:1})));
+ return ev.filter(e=>e.t&&e.a&&M.acts.some(x=>x.id===e.a));
+}
+function heatTime(M){
+ const ev=timeEvents(M);if(!ev.length)return null;
+ // يوم الجلسة لكل مجموعة: اليوم الذي فيه أكثر الأحداث، والمحور الزمني بالساعة المحلية
+ const loc=t=>new Date(t);const mins=e=>{const d=loc(e.t);return d.getHours()*60+d.getMinutes()};
+ const byDay=countBy(ev.map(e=>loc(e.t).toDateString()));const days=new Set(byDay.slice(0,M.coh?1:4).map(x=>x[0]));
+ const E=ev.filter(e=>days.has(loc(e.t).toDateString()));const ms=E.map(mins);let lo=Math.floor(Math.min(...ms)/10)*10,hi=Math.ceil((Math.max(...ms)+1)/10)*10;if(hi-lo>300)hi=lo+300;
+ const bins=[];for(let m=lo;m<hi;m+=10)bins.push(m);
+ const grid=M.acts.map(a=>bins.map(b=>E.filter(e=>e.a===a.id&&mins(e)>=b&&mins(e)<b+10).length));
+ return {bins,grid,max:Math.max(1,...grid.flat()),n:E.length};
+}
+const hhmm=m=>`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`;
+const heatCol=(v,max)=>v?`rgba(0,129,141,${0.15+0.85*v/max})`:'transparent';
+
+/* ===== العرض ===== */
+function trStats(r,c){
+ const R0=S.st.raw;
+ if(!R0){if(!S.st.loading)setTimeout(loadStats,0);return '<div class="card"><p>جارٍ تحميل البيانات من كل المجموعات…</p></div>'}
+ const M=stModel(PK);const K=kpis(M);const cohs=R0.cohorts;
+ const filt=`<div class="row sp" style="margin-bottom:14px"><div class="row"><button class="btn sm ${S.st.coh==='all'?'on':''}" data-stcoh="all">كل المجموعات</button>${cohs.map(x=>`<button class="btn sm ${String(S.st.coh)===String(x.id)?'on':''}" data-stcoh="${x.id}">${h(x.name)}</button>`).join('')}</div>
+ <div class="row"><button class="btn sm" data-streload>تحديث</button><button class="btn sec sm" data-stword>تقرير Word</button><button class="btn sec sm" data-stxlsx>بيانات Excel</button></div></div>`;
+ if(!M.people.length)return filt+`<div class="card"><p>لا توجد بيانات لهذه الحقيبة ${M.coh?'في هذه المجموعة':''} بعد.</p></div>`;
+ const sec=(n,t,b)=>`<div class="sec-h"><span class="num">${n}</span><h3>${t}</h3></div>${b}`;
+ const kp=(v,l,col)=>`<div class="kpi"><b${col?` style="color:${col}"`:''}>${v}</b>${l}</div>`;
+ // 1
+ let o=filt+sec(1,'نظرة عامة',`<div class="kpis">${kp(K.act+' / '+K.cards,'بطاقات مُفعّلة')}${kp(K.comp+'%','متوسط الإنجاز')}${kp(K.gfinal+'%','اعتمدوا أهدافهم')}${kp(K.gq+'%','أهداف مكتملة الجودة','var(--ok)')}${kp(K.sub+'%','سلّموا مهمة التأمل')}${kp(K.part,'مشاركة (جدار، ملاحظات، رسائل)')}${kp(K.stars,'متوسط النجوم')}</div>`);
+ // 2
+ o+=sec(2,'مقارنة المجموعات',`<div class="card white"><div class="chartbox"><canvas id="ch-coh" aria-label="مقارنة المجموعات"></canvas></div></div>`);
+ // 3
+ o+=sec(3,'قمع الأنشطة',`<p class="muted">نسبة من أنجز كل نشاط بالترتيب. الانخفاض المفاجئ يدل على النشاط الذي توقف عنده المعلمون.</p><div class="card white"><div class="chartbox" style="height:${M.acts.length*34+40}px"><canvas id="ch-fun" aria-label="قمع الأنشطة"></canvas></div></div>`);
+ // 4
+ const qMiss=[['مرتبط بالحقيبة',M.people.filter(p=>!p.q.empty&&!p.q.pack).length],['في صف محدد',M.people.filter(p=>!p.q.empty&&!p.q.where).length],['له دليل',M.people.filter(p=>!p.q.empty&&!p.q.ev).length]];
+ o+=sec(4,'تحليل الأهداف',`<div class="split"><div class="card white"><b>أكثر التحديات اختياراً</b><div class="chartbox" style="height:220px"><canvas id="ch-chal"></canvas></div></div><div class="card white"><b>أكثر الأفكار التي بُنيت عليها الأهداف</b><div class="chartbox" style="height:220px"><canvas id="ch-conc"></canvas></div></div></div>
+ <div class="card" style="margin-top:12px"><b>المؤشر الغائب في الأهداف المكتوبة</b><div class="stack" style="margin-top:8px;gap:8px">${qMiss.map(([l,n])=>`<div><div class="row sp"><span>ينقصها «${l}»</span><b>${n}</b></div><div class="bar"><span style="width:${pctOf(n,M.people.length)}%;background:var(--coral)"></span></div></div>`).join('')}</div></div>`);
+ // 5
+ const late=M.people.filter(p=>p.status!=='سلّم').sort((a,b)=>ST_STATUS.indexOf(a.status)-ST_STATUS.indexOf(b.status));
+ const days=p=>p.claimed?Math.floor((Date.now()-new Date(p.claimed))/864e5):'';
+ o+=sec(5,'متابعة مهمة التأمل',`<div class="card white"><div class="chartbox" style="height:220px"><canvas id="ch-task"></canvas></div></div>
+ <div class="card" style="margin-top:12px"><b>لم يسلّموا بعد (${late.length})</b>${late.length?`<details style="margin-top:8px" ${late.length<=12?'open':''}><summary class="muted" style="cursor:pointer">اعرض الأسماء</summary><div class="scroll" style="margin-top:8px;max-height:420px"><table class="tbl"><thead><tr><th>المعلم</th><th>المجموعة</th><th>الحالة</th><th>أيام منذ الجلسة</th></tr></thead><tbody>${late.map(p=>`<tr><td>${h(p.name)}</td><td>${h(cohortName(p.cohort))}</td><td><span class="chip ${p.status==='لم يخطط'?'cor':''}">${p.status}</span></td><td>${days(p)}</td></tr>`).join('')}</tbody></table></div></details>`:'<p class="muted">سلّم الجميع.</p>'}</div>`);
+ // 6
+ const HT=heatTime(M);
+ o+=sec(6,'الخرائط الحرارية',`<div class="card white"><b>الأوقات × الأنشطة</b><p class="muted">عدد المشاركات وإنجازات الأنشطة في كل عشر دقائق من يوم الجلسة. الأغمق أكثر تفاعلاً.</p>${HT?`<div class="scroll"><table class="heat"><thead><tr><th></th>${HT.bins.map(b=>`<th>${b%30===0?hhmm(b):''}</th>`).join('')}</tr></thead><tbody>${M.acts.map((a,i)=>`<tr><th>${h(M.P.SHORT[a.id]||a.t)}</th>${HT.grid[i].map((v,j)=>`<td style="background:${heatCol(v,HT.max)}" title="${hhmm(HT.bins[j])}: ${v}">${v||''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'<p class="muted">لا توجد أحداث بتوقيت بعد.</p>'}</div>
+ <div class="card white" style="margin-top:12px"><b>المعلمون × الأنشطة</b><p class="muted">مرتبة من الأقل إنجازاً.</p><div class="scroll" style="max-height:520px"><table class="heat tch"><thead><tr><th>المعلم</th>${M.acts.map(a=>`<th><span class="vt">${h(M.P.SHORT[a.id]||a.t)}</span></th>`).join('')}<th>%</th></tr></thead><tbody>${M.people.slice().sort((a,b)=>a.pct-b.pct).map(p=>`<tr><th>${h(p.name)}${M.coh?'':`<small> · ${h(cohortName(p.cohort))}</small>`}</th>${p.done.map(v=>`<td style="background:${v?'rgba(0,129,141,.85)':'var(--surf)'}">${v?'✓':''}</td>`).join('')}<td><b>${p.pct}</b></td></tr>`).join('')}</tbody></table></div></div>`);
+ // 7
+ o+=sec(7,'مؤشرات خاصة بالحقيبة',packSpecificHtml(M));
+ // 8
+ const J=M.people;
+ o+=sec(8,'رحلة المعلم عبر الحقائب',`<input type="text" id="stq" placeholder="ابحث باسم المعلم" value="${h(S.st.q)}" style="margin-bottom:10px"><div class="scroll" style="max-height:520px"><table class="tbl"><thead><tr><th>المعلم</th>${PROGS.filter(p=>PACKS[p.id]).map(p=>`<th>${h(PACKS[p.id].PACK.short)}</th>`).join('')}</tr></thead><tbody>${J.map(p=>`<tr data-n="${h(p.name)}"><td><b>${h(p.name)}</b><br><small class="muted">${h(cohortName(p.cohort))}${p.subject?' · '+h(p.subject):''}</small></td>${PROGS.filter(x=>PACKS[x.id]).map(x=>{const d=(M.allProg[p.code]||{})[x.id];if(!d)return '<td class="muted">—</td>';const pc=Math.round(PACKS[x.id].ACTS.filter(a=>d.done&&d.done[a.id]).length/PACKS[x.id].ACTS.length*100);return `<td><b>${pc}%</b> · ${h((d.task&&d.task.status)||'لم يخطط')}<br><small>${h((d.goal&&d.goal.text)||'لا هدف بعد')}</small></td>`}).join('')}</tr>`).join('')}</tbody></table></div>`);
+ // 9
+ o+=sec(9,'التصدير',`<div class="card"><p>يُصدَّر ما تراه حسب التصفية الحالية (الحقيبة والمجموعة).</p><div class="row" style="margin-top:8px"><button class="btn sec" data-stword>نزّل التقرير الختامي (Word)</button><button class="btn" data-stxlsx>نزّل البيانات (Excel)</button></div><p class="muted" style="margin-top:8px">التقرير مرتب على محاور الملحق 10أ، وفيه الأرقام والأنماط وملاحظات «سجلي»، مع أسئلة توجيهية لما يحتاج تأملك. اختصره إلى صفحتين قبل الرفع.</p></div>`);
+ return o;
+}
+function packSpecificHtml(M){
+ if(M.pack==='pk'){const doms=DOMS;
+  const imap=countBy(M.people.flatMap(p=>STU.flatMap(s=>(p.d.imap&&p.d.imap[s.k])||[])));const bk=countBy(M.people.flatMap(p=>p.d.basket||[]));
+  const pr=M.rooms.filter(r=>r.act==='plan'&&r.members.length>1);const full=pr.filter(r=>PLAN_F.every(([k])=>(r.card[k]||'').trim())).length;
+  return `<div class="card white"><b>مرآة البداية: متوسط كل محور لكل مجموعة</b><div class="chartbox" style="height:240px"><canvas id="ch-mirror"></canvas></div></div>
+  <div class="split" style="margin-top:12px"><div class="card white"><b>أكثر أنواع الدعم في خريطة التفاعل</b><div class="chartbox" style="height:240px"><canvas id="ch-imap"></canvas></div></div><div class="card white"><b>أكثر ما وُضع في السلال</b><div class="chartbox" style="height:240px"><canvas id="ch-bk"></canvas></div></div></div>
+  <div class="kpis" style="margin-top:12px">${`<div class="kpi"><b>${M.rooms.filter(r=>r.act==='opening'&&r.members.length).length}</b>غرف «الدقيقة الأولى» النشطة</div><div class="kpi"><b>${pr.length}</b>أزواج «الجزء النشط»</div><div class="kpi"><b>${full}</b>خطط مكتملة</div><div class="kpi"><b>${M.msgs.length}</b>رسائل الغرف</div>`}</div>`;}
+ const crit=countBy(M.people.flatMap(p=>toolCrit(p.d.tool||{})));const pub=M.people.filter(p=>p.d.tool&&p.d.tool.pub).length;
+ const scales=countBy(M.people.filter(p=>p.d.tool&&p.d.tool.pub).map(p=>SCALEN[p.d.tool.scale]));
+ return `<div class="kpis">${`<div class="kpi"><b>${pctOf(pub,M.people.length)}%</b>نشروا أداة تقويم ذاتي</div><div class="kpi"><b>${M.fb.length}</b>ملاحظات «نجمتان وأمنية»</div><div class="kpi"><b>${M.posts.length}</b>منشورات الجدران</div><div class="kpi"><b>${M.people.filter(p=>p.d.compass&&p.d.compass.sent).length}</b>أرسلوا البوصلة</div>`}</div>
+ <div class="split" style="margin-top:12px"><div class="card white"><b>أكثر معايير التقويم الذاتي اختياراً</b><div class="chartbox" style="height:260px"><canvas id="ch-crit"></canvas></div></div><div class="card white"><b>المقاييس المستخدمة في الأدوات</b><div class="chartbox" style="height:260px"><canvas id="ch-scale"></canvas></div></div></div>`;
+}
+
+/* ===== الرسوم ===== */
+function drawStats(){
+ S.st.charts.forEach(c=>{try{c.destroy()}catch(e){}});S.st.charts=[];
+ if(!window.Chart||!S.st.raw||!document.getElementById('ch-fun'))return;
+ const M=stModel(PK);const css=getComputedStyle(document.documentElement);const ink=css.getPropertyValue('--ink').trim()||'#14213d';
+ Chart.defaults.animation=false;Chart.defaults.font.family='"IBM Plex Sans Arabic",Tahoma,sans-serif';Chart.defaults.color=css.getPropertyValue('--soft').trim()||'#4f5d78';
+ const mk=(id,cfg)=>{const el=document.getElementById(id);if(el)S.st.charts.push(new Chart(el,Object.assign({options:{}},cfg)))};
+ const base=(o={})=>Object.assign({responsive:true,maintainAspectRatio:false,locale:'ar',plugins:{legend:{display:false,rtl:true}}},o);
+ const hbar=(id,pairs,color,max)=>mk(id,{type:'bar',data:{labels:pairs.map(x=>x[0].length>34?x[0].slice(0,33)+'…':x[0]),datasets:[{data:pairs.map(x=>x[1]),backgroundColor:color,borderRadius:4}]},options:base({indexAxis:'y',scales:{x:{beginAtZero:true,max,ticks:{precision:0}},y:{ticks:{color:ink}}}})});
+ // مقارنة المجموعات (كل المجموعات دائماً)
+ const keep=S.st.coh;S.st.coh='all';const ALL=stModel(PK);S.st.coh=keep;
+ const cs=S.st.raw.cohorts;const by=cid=>ALL.people.filter(p=>p.cohort===cid);
+ mk('ch-coh',{type:'bar',data:{labels:cs.map(c=>c.name),datasets:[
+  {label:'متوسط الإنجاز %',data:cs.map(c=>Math.round(avg(by(c.id).map(p=>p.pct)))),backgroundColor:'#00818d',borderRadius:4},
+  {label:'أهداف مكتملة الجودة %',data:cs.map(c=>pctOf(by(c.id).filter(p=>p.q.score===3).length,by(c.id).length)),backgroundColor:'#172951',borderRadius:4},
+  {label:'سلّموا المهمة %',data:cs.map(c=>pctOf(by(c.id).filter(p=>p.status==='سلّم').length,by(c.id).length)),backgroundColor:'#1f7a4d',borderRadius:4}]},
+  options:base({plugins:{legend:{display:true,position:'bottom',rtl:true}},scales:{y:{beginAtZero:true,max:100}}})});
+ hbar('ch-fun',M.acts.map((a,i)=>[a.t,pctOf(M.people.filter(p=>p.done[i]).length,M.people.length)]),'#00818d',100);
+ hbar('ch-chal',countBy(M.people.map(p=>p.d.goal&&p.d.goal.challenge)).slice(0,6),'#d9573c');
+ hbar('ch-conc',countBy(M.people.map(p=>p.d.goal&&p.d.goal.concept)).slice(0,8),'#172951');
+ mk('ch-task',{type:'bar',data:{labels:cs.filter(c=>!M.coh||c.id===M.coh).map(c=>c.name),datasets:ST_STATUS.map((s,i)=>({label:s,data:cs.filter(c=>!M.coh||c.id===M.coh).map(c=>M.people.filter(p=>p.cohort===c.id&&p.status===s).length),backgroundColor:ST_COL[i]}))},
+  options:base({plugins:{legend:{display:true,position:'bottom',rtl:true}},scales:{x:{stacked:true},y:{stacked:true,beginAtZero:true,ticks:{precision:0}}}})});
+ if(M.pack==='pk'){
+  mk('ch-mirror',{type:'bar',data:{labels:cs.map(c=>c.name),datasets:DOMS.map(([k,l],i)=>({label:l,data:cs.map(c=>{const rs=by(c.id).map(p=>p.d.mirror).filter(m=>m&&m.sent).map(m=>m.r[k]||0);return +avg(rs).toFixed(2)}),backgroundColor:['#172951','#00818d','#d9573c'][i],borderRadius:4}))},
+   options:base({plugins:{legend:{display:true,position:'bottom',rtl:true}},scales:{y:{beginAtZero:true,max:5}}})});
+  hbar('ch-imap',countBy(M.people.flatMap(p=>STU.flatMap(s=>(p.d.imap&&p.d.imap[s.k])||[]))).slice(0,8),'#00818d');
+  hbar('ch-bk',countBy(M.people.flatMap(p=>p.d.basket||[])).slice(0,8),'#172951');
+ }else{
+  hbar('ch-crit',countBy(M.people.flatMap(p=>toolCrit(p.d.tool||{}))).slice(0,8),'#00818d');
+  mk('ch-scale',{type:'doughnut',data:{labels:countBy(M.people.filter(p=>p.d.tool&&p.d.tool.pub).map(p=>SCALEN[p.d.tool.scale])).map(x=>x[0]),datasets:[{data:countBy(M.people.filter(p=>p.d.tool&&p.d.tool.pub).map(p=>SCALEN[p.d.tool.scale])).map(x=>x[1]),backgroundColor:['#172951','#00818d','#d9573c','#c48a00']}]},options:base({plugins:{legend:{display:true,position:'bottom',rtl:true}}})});
+ }
+}
+
+/* ===== التصدير ===== */
+function stReportHtml(){
+ const M=stModel(PK);const K=kpis(M);const P=M.P;const n=M.people.length;
+ const scope=M.coh?cohortName(M.coh):'المجموعات الأربع';const cs=S.st.raw.cohorts.filter(c=>!M.coh||c.id===M.coh);
+ const fun=M.acts.map((a,i)=>[a.t,pctOf(M.people.filter(p=>p.done[i]).length,n)]);const low=fun.slice().sort((a,b)=>a[1]-b[1])[0];const high=fun.slice().sort((a,b)=>b[1]-a[1])[0];
+ const chal=countBy(M.people.map(p=>p.d.goal&&p.d.goal.challenge)).slice(0,3);const conc=countBy(M.people.map(p=>p.d.goal&&p.d.goal.concept)).slice(0,3);
+ const miss=[['الارتباط بالحقيبة',M.people.filter(p=>!p.q.empty&&!p.q.pack).length],['تحديد الصف',M.people.filter(p=>!p.q.empty&&!p.q.where).length],['الدليل',M.people.filter(p=>!p.q.empty&&!p.q.ev).length]].sort((a,b)=>b[1]-a[1]);
+ const strong=M.people.filter(p=>p.q.score===3&&p.d.goal.final).slice(0,3).map(p=>p.d.goal.text);
+ const st=ST_STATUS.map(s=>[s,M.people.filter(p=>p.status===s).length]);
+ const HT=heatTime(M);let peak='';if(HT){let best=[0,0,0];HT.grid.forEach((row,i)=>row.forEach((v,j)=>{if(v>best[0])best=[v,i,j]}));if(best[0])peak=`${M.acts[best[1]].t} (حوالي الساعة ${hhmm(HT.bins[best[2]])})`}
+ const perCoh=cs.map(c=>{const ps=M.people.filter(p=>p.cohort===c.id);return `<tr><td>${h(c.name)}</td><td>${h(c.date_label)}</td><td>${ps.length}</td><td>${Math.round(avg(ps.map(p=>p.pct)))}%</td><td>${pctOf(ps.filter(p=>p.q.score===3).length,ps.length)}%</td><td>${pctOf(ps.filter(p=>p.status==='سلّم').length,ps.length)}%</td></tr>`}).join('');
+ let spec='';
+ if(M.pack==='pk'){spec=`<li>متوسط مرآة البداية: ${DOMS.map(([k,l])=>`${l} ${avg(M.people.map(p=>p.d.mirror).filter(m=>m&&m.sent).map(m=>m.r[k]||0)).toFixed(1)} من 5`).join('، ')}.</li><li>أكثر أنواع الدعم المختارة في خريطة التفاعل: ${countBy(M.people.flatMap(p=>STU.flatMap(s=>(p.d.imap&&p.d.imap[s.k])||[]))).slice(0,3).map(x=>`${x[0]} (${x[1]})`).join('، ')||'—'}.</li><li>أزواج «الجزء النشط»: ${M.rooms.filter(r=>r.act==='plan'&&r.members.length>1).length}، منها ${M.rooms.filter(r=>r.act==='plan'&&r.members.length>1&&PLAN_F.every(([k])=>(r.card[k]||'').trim())).length} خطة مكتملة.</li>`}
+ else{const pub=M.people.filter(p=>p.d.tool&&p.d.tool.pub).length;spec=`<li>نشر ${pub} معلماً (${pctOf(pub,n)}%) أداة تقويم ذاتي من تصميمهم.</li><li>أكثر المعايير اختياراً: ${countBy(M.people.flatMap(p=>toolCrit(p.d.tool||{}))).slice(0,3).map(x=>`«${x[0]}» (${x[1]})`).join('، ')||'—'}.</li><li>ملاحظات «نجمتان وأمنية» المتبادلة: ${M.fb.length}.</li>`}
+ const logs=M.log.map(l=>`<li><b>${h((PACKS[M.pack].SHORT||{})[l.act]||l.act||'')}</b> (${h(cohortName(l.cohort))}): ${h(l.body)}</li>`).join('');
+ const Q=t=>`<p class="q">${t}</p><p>&nbsp;</p>`;
+ return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:Arial;direction:rtl;font-size:12pt}h1{font-size:16pt;color:#172951}h2{font-size:13pt;color:#00818d;margin-top:14pt;border-bottom:1px solid #ccd}td,th{border:1px solid #bbb;padding:4pt;font-size:10.5pt}th{background:#e0f2f3}.q{color:#666;font-style:italic}.g{color:#666;font-size:10pt}</style></head><body dir="rtl">
+ <h1>تقرير تنفيذ الحقيبة والتقويم الذاتي والتأمل</h1><p><b>${h(P.PACK.name)}</b></p><p>المدرب: ${h(S.trainer||'')} · النطاق: ${h(scope)} · تاريخ الإعداد: ${new Date().toLocaleDateString('ar-SA')}</p>
+ <p class="g">مسودة أعدتها منصة تأمل من بيانات الأنشطة الحضورية. نتائج التقويم القبلي والبعدي ودرجات سلم التقدير والاستبانات موجودة في نمو، وتُضاف من هناك. اختصر التقرير إلى صفحتين قبل الرفع.</p>
+ <h2>1. محتوى الحقيبة ومشاركتك</h2><p>نُفذت الجلسة الحضورية (ثلاث ساعات) لـ${cs.length} ${cs.length>1?'مجموعات':'مجموعة'} بإجمالي ${n} معلماً فعّلوا بطاقاتهم على المنصة من أصل ${M.cards.length} بطاقة، وشملت الأنشطة: ${M.acts.map(a=>a.t).join('، ')}.</p>
+ <table style="border-collapse:collapse;width:100%"><tr><th>المجموعة</th><th>الموعد</th><th>المعلمون</th><th>متوسط الإنجاز</th><th>أهداف مكتملة الجودة</th><th>سلّموا المهمة</th></tr>${perCoh}</table>${Q('أضف: مشاركتك في التعلم عن بعد (ساعتان) والجلسة المتزامنة (ساعة)، وأبرز العروض والنقاشات.')}
+ <h2>2. مراجعة أدلة تعلم المتدربين</h2><ul><li>اعتمد ${K.gfinal}% من المعلمين أهدافهم الشخصية، وكتب ${K.gq}% منهم أهدافاً مكتملة الجودة (مرتبطة بالحقيبة، وفي صف محدد، ولها دليل).</li><li>أكثر مؤشر غائب في الأهداف: ${miss[0][0]}، إذ غاب عن ${miss[0][1]} من الأهداف المكتوبة.</li><li>أكثر التحديات التي انطلق منها المعلمون: ${chal.map(x=>`${x[0]} (${x[1]})`).join('، ')||'—'}.</li><li>أكثر الأفكار التي بُنيت عليها الأهداف: ${conc.map(x=>`${x[0]} (${x[1]})`).join('، ')||'—'}.</li>${spec}<li>حالة مهمة التأمل: ${st.map(([s,v])=>`${s} ${v}`).join('، ')}.</li></ul>
+ ${strong.length?`<p><b>نماذج من أهداف مكتملة الجودة (دون أسماء):</b></p><ul>${strong.map(t=>`<li>${h(t)}</li>`).join('')}</ul>`:''}${Q('أضف: نتائج التقويم القبلي والبعدي، ونوعية الأدلة في مهام التأمل وفق سلم التقدير.')}
+ <h2>3. عرض تفاعل المتدربين وتعلمهم</h2><ul><li>متوسط إنجاز الأنشطة الحضورية: ${K.comp}%، وأعلى نشاط إنجازاً: ${high[0]} (${high[1]}%)، وأقلها: ${low[0]} (${low[1]}%).</li><li>إجمالي المشاركات المسجلة: ${K.part} (منشورات الجدران ${M.posts.length}، والملاحظات المتبادلة ${M.fb.length}، ورسائل الغرف ${M.msgs.length})، بمتوسط ${(K.part/Math.max(1,n)).toFixed(1)} لكل معلم.</li>${peak?`<li>ذروة التفاعل كانت في: ${peak}.</li>`:''}<li>متوسط النجوم المكتسبة: ${K.stars}.</li></ul>${Q('أضف: أنماط مشتركة لاحظتها في التأملات، وتحولات في المعتقدات أو الممارسات، ومؤشرات التعاون.')}
+ <h2>4. تحليل دور المدرب وكيفية تنفيذ الحقيبة</h2>${logs?`<p><b>ملاحظاتي أثناء التنفيذ:</b></p><ul>${logs}</ul>`:'<p class="g">لا توجد ملاحظات في «سجلي».</p>'}${Q('كيف خططت للحقيبة ونفذتها؟ كيف وجّهت أهداف الحقيبة قراراتك؟ ما الاستراتيجيات والأدوات التي استخدمتها، ومنها منصة تأمل؟')}
+ <h2>5. استخلاص الرؤى</h2><ul><li>النشاط الذي توقف عنده أكثر المعلمين: ${low[0]}.</li><li>الجانب الأحوج إلى دعم في صياغة الأهداف: ${miss[0][0]}.</li></ul>${Q('ما الذي قدّره المتدربون أكثر؟ ما المجالات التي تحتاج مزيداً من الدعم أو النماذج؟ كيف أثرت قراراتك في النتائج؟')}
+ <h2>6. تقويم المخرجات</h2>${Q('ما الذي كان فاعلاً في التنفيذ ولماذا؟ وما التحديات أو الجوانب غير المتوقعة؟ ادعم استنتاجاتك بالأدلة أعلاه.')}
+ <h2>7. تحديد الخطوات اللاحقة</h2><ul><li>معلمون لم يسلّموا مهمة التأمل حتى تاريخه: ${M.people.filter(p=>p.status!=='سلّم').length}.</li></ul>${Q('ما مجالات التحسين في المواد أو النماذج أو آليات الدعم؟ ما أهدافك للحقيبة القادمة، وكيف ستتابع التقدم؟')}
+ </body></html>`;
+}
+function stDownloadWord(){const M=stModel(PK);const blob=new Blob(['\ufeff'+stReportHtml()],{type:'application/msword'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`التقرير-الختامي-${M.P.PACK.short}${M.coh?'-'+cohortName(M.coh):''}.doc`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+async function stDownloadXlsx(){
+ try{await loadScript(XLSX_JS)}catch(e){toast('تعذّر تحميل أداة Excel، تأكد من الإنترنت');return}
+ const M=stModel(PK);const wb=XLSX.utils.book_new();const add=(name,rows,pc=[])=>{const ws=XLSX.utils.aoa_to_sheet(rows);ws['!views']=[{RTL:true}];ws['!cols']=rows[0].map((_,i)=>({wch:i===2&&name==='الأهداف'?60:18}));pc.forEach(ci=>{for(let r=1;r<rows.length;r++){const ref=XLSX.utils.encode_cell({r,c:ci});if(ws[ref]&&typeof ws[ref].v==='number')ws[ref].z='0%'}});XLSX.utils.book_append_sheet(wb,ws,name)};
+ const part=p=>[M.posts.filter(x=>x.code===p.code).length,M.fb.filter(x=>x.from===p.code).length,M.msgs.filter(x=>x.code===p.code).length,(p.d.g&&p.d.g.edits)||0];
+ add('المعلمون',[['المعلم','المجموعة','التخصص','تاريخ التفعيل','نسبة الإنجاز','النجوم','الشارات']].concat(M.people.map(p=>[p.name,cohortName(p.cohort),p.subject,p.claimed?new Date(p.claimed).toLocaleDateString('ar-SA'):'',p.pct/100,p.stars,(p.d.badges||[]).length])),[4]);
+ add('الإنجاز',[['المعلم','المجموعة'].concat(M.acts.map(a=>a.t))].concat(M.people.map(p=>[p.name,cohortName(p.cohort)].concat(p.done.map(v=>v?1:0)))));
+ add('الأهداف',[['المعلم','المجموعة','الهدف','التحدي','الفكرة','مرتبط بالحقيبة','في صف محدد','له دليل','معتمد']].concat(M.people.map(p=>{const g=p.d.goal||{};return [p.name,cohortName(p.cohort),g.text||'',g.challenge||'',g.concept||'',p.q.pack?1:0,p.q.where?1:0,p.q.ev?1:0,g.final?1:0]})));
+ add('المهام',[['المعلم','المجموعة','الحالة','الفصل','موعد الحصة']].concat(M.people.map(p=>[p.name,cohortName(p.cohort),p.status,(p.d.task||{}).cls||'',(p.d.task||{}).date||''])));
+ add('المشاركة',[['المعلم','المجموعة','منشورات الجدران','ملاحظات لزملائه','رسائل الغرف','تعديلات البطاقات المشتركة']].concat(M.people.map(p=>[p.name,cohortName(p.cohort)].concat(part(p)))));
+ const cs=S.st.raw.cohorts.filter(c=>!M.coh||c.id===M.coh);
+ add('المجموعات',[['المجموعة','الموعد','المعلمون','متوسط الإنجاز','اعتمدوا أهدافهم','أهداف مكتملة الجودة','سلّموا المهمة']].concat(cs.map(c=>{const ps=M.people.filter(p=>p.cohort===c.id);return [c.name,c.date_label,ps.length,avg(ps.map(p=>p.pct))/100,pctOf(ps.filter(p=>p.d.goal&&p.d.goal.final).length,ps.length)/100,pctOf(ps.filter(p=>p.q.score===3).length,ps.length)/100,pctOf(ps.filter(p=>p.status==='سلّم').length,ps.length)/100]})),[3,4,5,6]);
+ add('سجلي',[['المجموعة','النشاط','الملاحظة','الوقت']].concat(M.log.map(l=>[cohortName(l.cohort),(M.P.SHORT||{})[l.act]||l.act||'',l.body,new Date(l.at).toLocaleString('ar-SA')])));
+ XLSX.writeFile(wb,`بيانات-${M.P.PACK.short}${M.coh?'-'+cohortName(M.coh):''}.xlsx`);
+}
 
 /* ===== البدء ===== */
 {
