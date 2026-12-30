@@ -215,6 +215,20 @@ textarea{min-height:96px;resize:vertical}
 .heat td{color:#fff;font-weight:700}
 .heat.tch td{color:#fff}
 .heat.tch tbody th small{color:var(--soft);font-weight:400}
+
+.must{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--coralbg);border-inline-start:4px solid var(--coral);font-weight:600}
+.ticks{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}.ticks li{display:grid;grid-template-columns:22px 1fr;gap:8px}.ticks li::before{content:"";width:18px;height:18px;margin-top:4px;border:2px solid var(--lagoon);border-radius:5px}
+.rnav{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+.rnav button{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;font-size:14px;padding:0}
+.rnav button.fin{width:auto;border-radius:99px;padding:0 14px}.rnav .ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}.rnav .wn{background:var(--warnbg);border-color:var(--warn);color:var(--warn)}
+.rnav .cur{outline:3px solid var(--lagoon);outline-offset:2px}
+.tip{margin:12px 0 0;padding:10px 14px;border-radius:12px;background:var(--warnbg);color:var(--ink);font-size:15px}.tip p{margin:4px 0}
+.okline{color:var(--ok);font-weight:600}.cnt{font-size:15px;color:var(--soft)}.cnt b{color:var(--ink)}
+.pgs{margin-top:12px;display:grid;gap:12px}.pgs{overflow-x:auto}.pgs[hidden]{display:none}.pgs img{cursor:zoom-in}.pgs img.zoom{width:max(230%,820px);max-width:none;cursor:zoom-out}.pgs img{width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff;display:block}
+.gap{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:start;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg)}.gap b,.gap small{display:block}.gap small{color:var(--soft)}
+.stack>.gap{margin-top:8px}.cp{flex-wrap:nowrap}.cp button{flex:none}
+.phs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}.phs>div{display:grid;gap:6px;align-content:start}.phs img{width:100%;height:130px;object-fit:cover;border-radius:10px}
+label.btn{cursor:pointer;margin-bottom:0;position:relative}label.btn:focus-within{outline:3px solid var(--lagoon);outline-offset:2px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 </head>
@@ -237,7 +251,7 @@ let ACTS=[
  {id:'tool',t:'صمّم أداة تقويمك الذاتي',min:35,mode:'فردي',d:'الأداة التي ستطبقها في مهمتك'},
  {id:'gallery',t:'جولة العروض',min:15,mode:'الجميع',d:'نجمتان وأمنية على أدوات زملائك'},
  {id:'goal',t:'من البوصلة إلى الهدف',min:15,mode:'فردي ثم ثنائي',d:'صُغ هدفك الشخصي خطوة بخطوة'},
- {id:'task',t:'مهمة التأمل: افهمها وخطّط لها',min:15,mode:'فردي ثم ثنائي',d:'اخرج من القاعة وخطتك جاهزة'}];
+ {id:'task',t:'مهمة التأمل: ابدأ تقريرك',min:10,mode:'فردي',d:'افهم المطلوب، وابدأ تقريرك قبل أن تغادر'}];
 let CONCEPTS=['التعلم القائم على الاستقصاء','التعلم القائم على حل المشكلات','التعلم القائم على المشاريع','نجمتان وأمنية','إجراء التوقف المؤقت','جولة العروض','تحليل سلالم التقدير','جداول الإيجابيات والسلبيات','التقويم الذاتي بسلم تقدير','توثيق التعلم (صور، سجلات، بطاقات خروج)','التدوين التعاوني'];
 const STRATS=[
  ['تحليل سلالم التقدير','يحلل الطلاب في أزواج نموذج عمل سابق بالسلم نفسه الذي سيُقوَّمون به، فيفهمون معنى الجودة قبل أن يبدؤوا.'],
@@ -252,10 +266,6 @@ const SCALES={yn:['نعم','ليس بعد'],three:['نعم','أحياناً','ل
 const SCALEN={yn:'نعم / ليس بعد',three:'نعم / أحياناً / ليس بعد',lvl:'أبدأ / أتقدم / أتقنت'};
 let CHALL=['طلابي ينتظرون مني أن أحكم على جودة عملهم','المشاركة محصورة في عدد قليل من الطلاب','العمل الجماعي يتحول إلى فوضى أو اتكالية','لا أعرف ما تعلّمه الطلاب فعلاً إلا في الاختبار','الطلاب يستمعون أكثر مما يفكرون'];
 let EVID=['تعليقات الطلاب على الأداة','ملاحظاتي في بطاقة الملاحظة','صور من أعمال الطلاب','بطاقات الخروج','عدد الطلاب المشاركين قبل التجربة وبعدها'];
-let STORY={
- ar:{s:'اللغة العربية',who:'أ. ماجد، الصف الخامس، التعبير الكتابي',days:['اختار حصة التعبير يوم الثلاثاء، وطبع أداته: ثلاثة معايير بلغة الطلاب ومقياس «نعم / ليس بعد».','قبل التسليم قرأ الطلاب فقراتهم وقوّموها بالأداة، ثم عدّلوا ما رأوه ناقصاً.','دوّن على بطاقة الملاحظة: أحد عشر طالباً عدّلوا فقراتهم، وطالبان سألا عن معنى «مكتمل».','صوّر ثلاث فقرات قبل التعديل وبعده، وكتب أن معيار «مكتمل» يحتاج مثالاً.','كتب تقريره في صفحة ونصف وأرفق الصور، ثم رفعه في نمو.']},
- math:{s:'الرياضيات',who:'أ. سعد، الأول المتوسط، المسائل اللفظية',days:['اختار حصة حل المسائل يوم الأحد، وجهّز نشاط «نجمتان وأمنية» بين الأزواج.','حل الطلاب مسألة، ثم تبادلوا الحلول وكتبوا نجمتين وأمنية على ورقة لاصقة.','لاحظ أن أغلب الأمنيات كانت عامة مثل «رتّب أكثر»، فكتب ذلك في بطاقته.','في الحصة التالية عرض مثالاً لأمنية محددة، فتحسنت التعليقات بوضوح.','كتب في تقريره ما الذي فاجأه، وما الذي سيغيّره في المرة القادمة.']},
- sci:{s:'العلوم',who:'أ. فهد، الصف السادس، تجربة الذوبان',days:['اختار حصة المختبر يوم الإثنين، وأضاف لأداته معيار «أستطيع أن أشرح كيف وصلت للنتيجة».','وثّقت كل مجموعة مراحل التجربة بصورتين وسجل قصير.','قوّم الطلاب عملهم بالأداة، وكتب كل منهم جملة عن أصعب خطوة.','قارن بين السجلات فوجد أن مجموعتين لم تفسرا النتيجة، فدوّن ذلك.','ربط في تقريره ما رآه بالتقويم التكويني واستقلالية المتعلم، ثم رفعه في نمو.']}};
 let FAC={
  nomu:{g:'الترحيب، وتعريف المتدربين بالحقيبة، وتقويم معرفتهم القبلية.',s:['رحّب بالمتدربين وعرّف بنفسك وبخبرتك باختصار.','اعرض مراحل الحقيبة: 3 ساعات حضورية، ثم ساعتان عن بعد، ثم 4 ساعات للمهمة في المدرسة، ثم ساعة متزامنة.','وجّههم لفتح نمو: دليل الحقيبة، ثم التقويم القبلي، ثم استبانة TALIS.'],t:'تعرّف على أسماء المتدربين قبل نهاية الجلسة، فهذا يرفع الثقة والتفاعل.'},
  compass:{g:'تنشيط المعرفة السابقة واستثارة النموذج العقلي عن التعلم النشط.',s:['اعرض السؤال على الشاشة وامنحهم دقيقة صامتة للكتابة.','اطلب من كل متدرب مشاركة زميله ما كتب.','اعرض الجدار، وأبرز أن عناصر التعلم النشط موجودة في صفوفهم أصلاً.'],t:'لا تعلّق على الإجابات بالتقييم. سيعودون إليها في الختام.'},
@@ -265,8 +275,7 @@ let FAC={
  tool:{g:'تصميم أداة تقويم ذاتي ونشاط تقويم أقران لمهمة سيدرّسونها قريباً.',s:['اطلب اختيار مهمة استقصاء أو مشروع سيدرّسونها الأسبوع القادم.','35 دقيقة للتصميم: المعايير بلغة الطالب، ثم المقياس، ثم نشاط تقويم الأقران.','تجوّل بين المتدربين وادعم صياغة المعايير.'],t:'أكّد لهم أن هذه الأداة هي مادة مهمة التأمل نفسها.'},
  gallery:{g:'التعلم من أدوات الزملاء وتقديم تغذية راجعة بنّاءة.',s:['يتجول المتدربون بين أدوات زملائهم.','يتركون نجمتين وأمنية على كل أداة.','يقرأ كل متدرب الملاحظات على أداته، ويحدد فكرة يحتفظ بها وأخرى يحسّنها.'],t:'ركّزهم على ثلاثة أمور: وضوح المعايير، ولغة تناسب الطلاب، وسهولة التطبيق.'},
  goal:{g:'صياغة هدف شخصي محدد ومرتبط بالحقيبة.',s:['يعود المتدرب إلى إجابته في البوصلة، ويكتب ما تغيّر في تصوره.','يصوغ هدفه بالمُعين في ست خطوات.','يعرض هدفه على زميله ليراجعه بثلاثة أسئلة.'],t:'تابع الأهداف لحظياً من تبويب «الأهداف»، وأرسل ملاحظة لمن يحتاج تحسيناً قبل أن يغادر.'},
- task:{g:'فهم مهمة التأمل والخروج بخطة تنفيذ واضحة.',s:['اعرض المهمة في جملة واحدة، ثم بطاقة «ما هي وما ليست».','يقرأ المتدربون مثالاً لمعلم نفّذها في مادتهم.','يكملون بطاقة الخطة، ثم يشرحونها لزميل في 30 ثانية.'],t:'المهلة خمسة أيام دراسية، والرفع في نمو. ذكّرهم أن الإخفاق في التجربة مقبول.'}};
-let TQ=[['لماذا اخترت هذا الهدف؟ وكيف يرتبط بفكرة من الحقيبة؟','المواءمة مع الأهداف'],['ماذا فعلت في الحصة؟ وكيف قدّمت الأداة لطلابك؟','وصف المهمة'],['ماذا رأيت وسمعت؟ اذكر أدلتك.','جمع الأدلة'],['إلى أي حد تحقق هدفك؟ ولماذا تقول ذلك؟','التقويم الذاتي في ضوء الأدلة'],['ما الذي نجح وما الذي لم ينجح، ولماذا؟ وما علاقته بمفاهيم الحقيبة مثل التقويم التكويني واستقلالية المتعلم؟','التأمل النقدي'],['ماذا ستغيّر في المرة القادمة؟','الخطوات التالية']];
+ task:{g:'فهم مهمة التأمل وبدء التقرير قبل مغادرة القاعة.',s:['أكّد الجملة الأهم: نريد ما حدث فعلاً في الحصة، لا خطة درس ولا درساً نموذجياً.','يفتح المتدربون التقرير المكتمل ويتصفحونه.','يكتبون الصف والموعد، ويقرؤون قائمة «ارجع من حصتك بهذه الأشياء».'],t:'اسألهم قبل المغادرة: ما الأدلة التي سترجع بها؟ والمهلة خمسة أيام دراسية للرفع في نمو.'}};
 let SHORT={nomu:'نمو',compass:'البوصلة',cycle:'الدورة',notes:'التدوين',strat:'الاستراتيجيات',tool:'الأداة',gallery:'جولة العروض',goal:'الهدف',task:'المهمة'};
 
 /* ===== الاتصال بقاعدة البيانات ===== */
@@ -320,7 +329,7 @@ function save(){if(!S.me)return;stampDone();checkBadges();S.data[PK]=S.d;LS.set(
 async function push(){if(saving){clearTimeout(saveT);saveT=setTimeout(push,400);return}saving=true;const list=[...dirty];dirty.clear();
  try{for(const pk of list)await rpc('t_save',{p_code:S.me.code,p_pack:pk,p_data:S.data[pk]});setNet(true)}catch(e){list.forEach(x=>dirty.add(x));setNet(false);clearTimeout(saveT);saveT=setTimeout(push,5000)}saving=false}
 function saveNow(){if(!S.me)return;stampDone();checkBadges();S.data[PK]=S.d;LS.set(lsKey(PK),S.d);dirty.add(PK);clearTimeout(saveT);return push()}
-function setPack(id){const c=PACKS[id];if(!c)return;PK=id;PACK=c.PACK;ACTS=c.ACTS;CONCEPTS=c.CONCEPTS;CHALL=c.CHALL;EVID=c.EVID;STORY=c.STORY;FAC=c.FAC;TQ=c.TQ;SHORT=c.SHORT;BADGES=c.BADGES;
+function setPack(id){const c=PACKS[id];if(!c)return;PK=id;PACK=c.PACK;ACTS=c.ACTS;CONCEPTS=c.CONCEPTS;CHALL=c.CHALL;EVID=c.EVID;FAC=c.FAC;SHORT=c.SHORT;BADGES=c.BADGES;S.rview.pages=S.rview.blob=null;S.rview.fin=false;S.tr.repOpen=null;S.tr.reps=null;
  if(S.mode==='teacher'&&S.me){if(!S.data[id])S.data[id]=blank();S.d=S.data[id];LS.set('taamul-pack',id)}}
 function setNet(ok){const n=document.getElementById('net');if(n)n.hidden=ok}
 
@@ -381,10 +390,10 @@ function teacher(){
  else if(S.tv==='act')body=actView();
  else if(S.tv==='basket')body=basketView();
  else if(S.tv==='goalv')body=myGoalView();
- else if(S.tv==='mytask')body=(PACKS[PK].myTask||myTaskView)();
+ else if(S.tv==='mytask')body=myRep();
  else if(S.tv==='me')body=meView();
  const tab=(v,ic,l,b)=>`<button class="${S.tv===v||(v==='paths'&&['home','act'].includes(S.tv))?'on':''}" data-tv="${v}">${ICON[ic]}${l}${b?`<span class="badge">${b}</span>`:''}</button>`;
- app.innerHTML=`<div id="lb">${liveBar()}</div><div id="net" class="proto" hidden>لا يوجد اتصال الآن. ما تكتبه محفوظ على جهازك وسيُرسل تلقائياً.</div>`+body+foot()+`<nav class="nav">${tab('paths','home','الرئيسية')}${tab('basket','bk','سلتي',S.d.basket.length||'')}${tab('goalv','goal','هدفي')}${tab('mytask','task','مهمتي')}${tab('me','me','ملفي')}</nav>`;
+ app.innerHTML=`<div id="lb">${liveBar()}</div><div id="net" class="proto" hidden>لا يوجد اتصال الآن. ما تكتبه محفوظ على جهازك وسيُرسل تلقائياً.</div>`+body+foot()+`<nav class="nav" ${PACKS[PK].lite?'style="grid-template-columns:repeat(3,minmax(0,1fr))"':''}>${tab('paths','home','الرئيسية')}${PACKS[PK].lite?'':tab('basket','bk','سلتي',S.d.basket.length||'')+tab('goalv','goal','هدفي')}${tab('mytask','task','مهمتي')}${tab('me','me','ملفي')}</nav>`;
  afterRender();
 }
 function liveBar(){const op=packOf(S.live);const ord=Object.keys(PACKS);if(op!==PK&&ord.indexOf(op)<ord.indexOf(PK))return '';return S.live&&!(S.tv==='act'&&S.act===S.live)&&S.tv!=='mytask'&&S.tv!=='me'&&S.tv!=='paths'?`<div class="live-bar"><span>المدرب الآن في: <b>${h(actBy(S.live).t)}</b>${op!==PK?` <small>(${h(PACKS[op].PACK.short)})</small>`:''}</span><button class="btn sm" data-open="${S.live}">انتقل</button></div>`:''}
@@ -401,7 +410,7 @@ function welcomeView(){
 const PROGS=[
  {id:'al',n:'تطوير مهارات التعلم النشط بثقة',d:'30 نوفمبر – 3 ديسمبر',open:true},
  {id:'pk',n:'المعرفة التربوية المتكاملة',d:'قرابة 14 – 17 ديسمبر',open:true},
- {id:'cd',n:'التصميم التعاوني وأشكال التدريس التشاركي',d:'قرابة 28 – 31 ديسمبر',open:false}];
+ {id:'cd',n:'التصميم التعاوني وأشكال التدريس التشاركي',d:'مساعد المهمة متاح الآن',open:true}];
 function progOf(id){const d=S.data[id],c=PACKS[id];if(!d||!c)return 0;return Math.round(c.ACTS.filter(a=>d.done&&d.done[a.id]).length/c.ACTS.length*100)}
 function ring(p,col){const r=26,c=2*Math.PI*r;return `<svg viewBox="0 0 64 64" width="72" height="72" aria-hidden="true"><circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="32" cy="32" r="${r}" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${c*p/100} ${c}" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)" font-family="Readex Pro">${p}%</text></svg>`}
 function pathsView(){
@@ -411,13 +420,13 @@ function pathsView(){
  <div class="wrap stack" style="padding-block:18px">${waCard()}${PROGS.map((p,i)=>{const pr=progOf(p.id);
  const pd=S.data[p.id];const goal=pd&&pd.goal&&pd.goal.final?`<p class="muted" style="margin-top:6px">هدفي: ${h(pd.goal.text)}</p>`:'';
  const st=p.open?(pr===100?'<span class="chip ok">مكتمل ✓</span>':pr>0?'<span class="chip cor">جارٍ الآن</span>':'<span class="chip">متاح</span>'):'<span class="chip">يُفتح قريباً</span>';
- return `<div class="card white" style="${p.open?'':'opacity:.75'}"><div style="display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center">${ring(pr,p.open?'var(--lagoon)':'var(--line)')}<div><span class="muted">البرنامج ${i+1} · ${p.d}</span><h3>${h(p.n)}</h3><div class="row" style="margin-top:6px">${st}${pd&&pd.task&&pd.task.status!=='لم يخطط'?`<span class="chip">مهمة التأمل: ${h(pd.task.status)}</span>`:''}</div>${goal}</div></div>
+ return `<div class="card white" style="${p.open?'':'opacity:.75'}"><div style="display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center">${ring(pr,p.open?'var(--lagoon)':'var(--line)')}<div><span class="muted">البرنامج ${i+1} · ${p.d}</span><h3>${h(p.n)}</h3><div class="row" style="margin-top:6px">${st}${pd&&pd.task&&pd.task.status!=='لم يخطط'?`<span class="chip">مهمة التأمل: ${stLabel(p.id,pd.task.status)}</span>`:''}</div>${goal}</div></div>
  ${p.open?`<button class="btn pri" style="width:100%;margin-top:12px" data-prog="${p.id}">${pr>0?'أكمل البرنامج':'ادخل البرنامج'} ←</button>`:'<p class="muted" style="margin-top:10px">يُفتح في موعد جلسته الحضورية، وستجد فيه هدفك السابق لتبني عليه.</p>'}</div>`}).join('')}</div>`;
 }
 function homeView(){
  const done=ACTS.filter(a=>S.d.done[a.id]).length;const first=(S.me.name||'').split(' ')[0];
  return `<div class="band">${RIP}<div class="wrap"><div class="top">${LOGO}<button class="btn sm" data-tv="paths" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.4)">→ برامجي</button></div><div class="hero"><p class="soft" style="margin:0">${h(PACK.name)}</p><h1>أهلاً أ. ${h(first)}</h1><p>تنقّل بين الأنشطة بحرية، والشريط البرتقالي يخبرك أين وصل المدرب.</p><div class="row" style="margin-top:10px"><span class="chip">أنجزت ${done} من ${ACTS.length}</span><span class="chip">⭐ نجومك: ${stars()}</span><span class="chip">🏅 شاراتك: ${S.d.badges.length}</span></div></div></div></div>
- <div class="wrap" style="padding-block:18px">${nextCard()}<div class="acts">${ACTS.map((a,i)=>`<button class="act ${S.d.done[a.id]?'done':''} ${S.live===a.id?'live':''}" data-open="${a.id}"><span class="dot">${S.d.done[a.id]?'✓':i+1}</span><span><b>${h(a.t)}</b><span class="muted">${h(a.d)}</span></span><span class="muted" style="white-space:nowrap">${a.min} د</span></button>`).join('')}</div></div>`;
+ <div class="wrap" style="padding-block:18px">${PACKS[PK].lite?'<p class="muted">المتاح الآن مساعد مهمة التأمل. وستظهر أنشطة الجلسة الحضورية هنا عند إضافتها.</p>':''}${nextCard()}<div class="acts">${ACTS.map((a,i)=>`<button class="act ${S.d.done[a.id]?'done':''} ${S.live===a.id?'live':''}" data-open="${a.id}"><span class="dot">${S.d.done[a.id]?'✓':i+1}</span><span><b>${h(a.t)}</b><span class="muted">${h(a.d)}</span></span><span class="muted" style="white-space:nowrap">${a.min} د</span></button>`).join('')}</div></div>`;
 }
 function nextCard(){
  const und=ACTS.filter(a=>!S.d.done[a.id]);const jd=S.justDone;S.justDone=null;
@@ -441,7 +450,7 @@ function head(a){return `<div class="wrap" style="padding-top:8px"><button class
 const doneBtn=id=>{const d=S.d.done[id];
  return `<div class="card" style="margin:24px 0 8px;display:grid;gap:10px">${d?`<span class="chip ok" style="justify-self:start">أنجزت هذا النشاط ✓</span><button class="btn" style="width:100%" data-tv="home">العودة إلى الجلسة</button>`:
  `<button class="btn pri" style="width:100%" data-next="${id}">أنجزت هذا النشاط ✓</button><p class="muted" style="text-align:center;margin:0">تعود إلى صفحة الجلسة، وتنتقل إلى النشاط التالي متى شئت.</p>`}</div>`};
-const ACT_R={nomu:aNomu,compass:aCompass,cycle:aCycle,notes:aNotes,strat:aStrat,tool:aTool,gallery:aGallery,goal:aGoal,task:aTask};
+const ACT_R={nomu:aNomu,compass:aCompass,cycle:aCycle,notes:aNotes,strat:aStrat,tool:aTool,gallery:aGallery,goal:aGoal,task:aRepStart};
 function actView(){const a=actBy(S.act);return head(a)+(ACT_R[a.id]||(()=>''))(a)+'</div>'}
 function aNomu(){
  const it=[['guide','اطلعت على دليل الحقيبة ومخرجاتها'],['pre','أجبت عن التقويم القبلي'],['talis','أجبت عن استبانة TALIS']];
@@ -553,21 +562,6 @@ function aGoal(){
  <div class="row" style="margin-top:14px"><button class="btn" data-gst="-1">السابق</button><button class="btn" data-copy="goal">انسخ الهدف لنمو</button><button class="btn pri" data-gfinal>${g.final?'تم اعتماده ✓':'اعتمد هدفي'}</button></div>`}
  return `<p>${PACKS[PK].goalIntro||'هدفك يولد من المسافة بين ما بدأت به اليوم وما تعلمته. ست خطوات قصيرة.'}</p>${steps}<div class="card white">${b}</div>${g.final?doneBtn(GID()):''}`;
 }
-function aTask(){
- const t=S.d.task;const st=STORY[t.story];
- return `<div class="reflect"><p>طبّق الأداة التي صممتها اليوم في حصة واحدة من جدولك، ولاحظ كيف تفاعل طلابك معها، ثم اكتب تقريراً من صفحة إلى صفحتين وارفعه في نمو خلال خمسة أيام.</p></div>
- <div class="split" style="margin-top:14px"><div class="card"><b style="color:var(--ok)">ما هي</b><ul style="margin:6px 0;padding-inline-start:20px"><li>حصة عادية من جدولك</li><li>تجربة أداة واحدة صممتها بنفسك</li><li>ملاحظات قليلة وصور لأعمال الطلاب</li><li>تأمل صادق فيما حدث</li></ul></div><div class="card"><b style="color:var(--coral)">ما ليست</b><ul style="margin:6px 0;padding-inline-start:20px"><li>ليست درساً نموذجياً</li><li>ليست بحثاً علمياً</li><li>لا تحتاج تحضيراً جديداً بالكامل</li><li>الإخفاق فيها مقبول، والمهم ما تعلمته</li></ul></div></div>
- <div class="sec-h"><span class="num">1</span><h3>شاهد معلماً نفّذها</h3></div><div class="tabs">${Object.entries(STORY).map(([k,v])=>`<button class="btn sm ${t.story===k?'on':''}" data-story="${k}">${v.s}</button>`).join('')}</div>
- <div class="card white" style="margin-top:8px"><b>${st.who}</b><ol style="margin:8px 0;padding-inline-start:22px">${st.days.map((d,i)=>`<li><span class="muted">اليوم ${i+1}:</span> ${d}</li>`).join('')}</ol><p class="muted">مثال توضيحي.</p></div>
- <div class="sec-h"><span class="num">2</span><h3>بطاقة خطتي</h3></div><div class="card white stack">
- <div><span class="muted">هدفي</span><p>${h(S.d.goal.text||'لم تصغ هدفك بعد، ارجع إلى «من البوصلة إلى الهدف».')}</p></div>
- <div><span class="muted">أداتي</span><p>${h(S.d.tool.task?'أداة تقويم ذاتي لـ'+S.d.tool.task+(S.d.tool.peer?' مع '+S.d.tool.peer:''):'لم تصمم أداتك بعد.')}</p></div>
- <div class="split"><div><label for="tcl">الفصل</label><input type="text" id="tcl" data-bind="task.cls" placeholder="مثال: 5/2" value="${h(t.cls)}"></div><div><label for="tdt">موعد الحصة</label><input type="text" id="tdt" data-bind="task.date" placeholder="مثال: الثلاثاء، الحصة الثالثة" value="${h(t.date)}"></div></div>
- <div><span class="muted">الأدلة التي سأجمعها</span><div class="opts" style="margin-top:6px">${EVID.map(e=>{const on=t.ev.includes(e);return `<button class="opt ${on?'on':''}" data-tev="${h(e)}"><span class="box">${on?'✓':''}</span><span>${e}</span></button>`}).join('')}</div></div></div>
- <div class="sec-h"><span class="num">3</span><h3>اشرحها لزميلك في 30 ثانية</h3></div><p>«ماذا ستفعل في حصتك؟» إن استطعت شرحها بوضوح فأنت جاهز.</p><div class="row"><span class="tmr" id="mini">00:30</span><button class="btn sm" data-mini="30">ابدأ</button></div>
- <button class="opt ${t.teach?'on':''}" data-tog="task.teach" style="margin-top:10px"><span class="box">${t.teach?'✓':''}</span><span>زميلي فهم خطتي</span></button>
- ${t.ready?'<p style="margin-top:14px"><span class="chip ok">خطتك جاهزة ✓ ستجدها في «مهمتي» طوال الأيام الخمسة</span></p>':`<button class="btn pri" style="width:100%;margin-top:14px" data-tready ${t.teach&&t.cls&&t.date?'':'disabled'}>خطتي جاهزة</button><p class="muted">يُفعّل بعد كتابة الفصل والموعد وتأكيد زميلك.</p>`}${doneBtn('task')}`;
-}
 function basketView(){
  return `<div class="wrap" style="padding-top:18px"><h2>سلتي</h2><p class="muted">الأفكار التي أعجبتك اليوم. منها ستختار فكرة هدفك الشخصي.</p>
  ${S.d.basket.length?`<div class="stack" style="margin-top:12px">${S.d.basket.map(c=>`<div class="card row sp"><b>${h(c)}</b><button class="btn sm" data-bk="${h(c)}">إزالة</button></div>`).join('')}</div>`:'<div class="card" style="margin-top:12px"><p>سلتك فارغة.</p><p class="muted">اضغط «+ أضف لسلتي» عند أي استراتيجية تعجبك أثناء الأنشطة.</p></div>'}
@@ -581,41 +575,6 @@ function myGoalView(){
  <div class="row" style="margin-top:14px"><button class="btn" data-copy="goal">انسخ الهدف لنمو</button><button class="btn" data-open="${GID()}">عدّل</button></div>`:`<div class="card" style="margin-top:12px"><p>لم تصغ هدفك بعد.</p><button class="btn pri" data-open="${GID()}">ابدأ الآن</button></div>`}
  <div class="card" style="margin-top:18px"><b>رحلة أهدافي</b><div class="stack" style="margin-top:10px;gap:8px">${PROGS.map(p=>{const d=S.data[p.id];const t=d&&d.goal&&d.goal.text;return `<div class="ex ${t?'good':''}"><small class="muted">${h(p.n)}</small><br>${t?h(t):'<span class="muted">لم يُصغ بعد</span>'}</div>`}).join('')}</div></div></div>`;
 }
-function myTaskView(){
- const t=S.d.task;const o=S.obs;
- const ST=['لم يخطط','خطط','طبّق','سلّم'];const idx=ST.indexOf(t.status);
- const CH=[['a','ذكرت هدفي وربطته بفكرة من الحقيبة'],['b','وصفت ما فعلته خطوة بخطوة ولماذا اخترته'],['c','أرفقت دليلين على الأقل (ملاحظة، صورة، تعليق طالب)'],['d','حكمت على نجاحي من الأدلة لا من انطباعي'],['e','كتبت خطوة محددة سأغيّرها في المرة القادمة']];
- const nCh=CH.filter(([k])=>t.check[k]).length;
- return `<div class="band">${RIP}<div class="wrap"><div class="hero" style="padding-top:22px"><h1>مهمتي</h1><p>خمسة أيام، وحصة واحدة، وصفحة أو صفحتان. ارفع تقريرك في نمو خلال خمسة أيام دراسية من جلستك.</p>
- <div class="steps" style="margin-top:12px">${ST.slice(1).map((s,i)=>`<i class="${idx>i?'on':''}"></i>`).join('')}</div><div class="row sp soft" style="font-size:13px"><span>خططت</span><span>طبّقت</span><span>سلّمت</span></div></div></div></div>
- <div class="wrap">
- <div class="sec-h"><span class="num">1</span><h3>قبل الحصة</h3></div><div class="card"><p><span class="muted">هدفي:</span> ${h(S.d.goal.text||'لم يُصغ بعد')}</p><p><span class="muted">الحصة:</span> ${h(t.cls||'…')} · ${h(t.date||'…')}</p><p><span class="muted">سأجمع:</span> ${h(t.ev.join('، ')||'…')}</p><p class="muted">اطبع أداتك أو اعرضها على السبورة، وجهّز جوالك للتصوير.</p></div>
- <div class="sec-h"><span class="num">2</span><h3>أثناء الحصة أو بعدها مباشرة</h3></div><div class="card stack"><p class="muted">بطاقة الملاحظة: ثلاثة أسئلة فقط. ما تكتبه هنا يبقى على جهازك فقط ويدخل قالب تقريرك.</p>
- <div><label for="o1">ماذا فعل الطلاب؟</label><textarea id="o1" data-obs="did">${h(o.did)}</textarea></div><div><label for="o2">ماذا قالوا؟</label><textarea id="o2" data-obs="said">${h(o.said)}</textarea></div><div><label for="o3">ما الذي فاجأني؟</label><textarea id="o3" data-obs="surp">${h(o.surp)}</textarea></div>
- <p class="muted">تذكير: التقط صورتين لأعمال الطلاب، دون وجوههم.</p><button class="btn sec" data-tstat="طبّق">طبّقت المهمة</button></div>
- <div class="sec-h"><span class="num">3</span><h3>بعد الحصة: اكتب تقريرك</h3></div><div class="card stack"><p>نزّل قالب التقرير، وستجد فيه هدفك وخطتك وملاحظاتك مكتوبة مسبقاً. أجب عن ستة أسئلة بجمل قصيرة، ثم ارفعه في نمو.</p>
- <div class="row"><button class="btn pri" data-dl>نزّل قالب التقرير (Word)</button><button class="btn" data-copy="tpl">انسخ نص القالب</button></div>
- <details><summary class="muted" style="cursor:pointer">الأسئلة الستة</summary><ol style="padding-inline-start:22px">${TQ.map(q=>`<li>${q[0]}</li>`).join('')}</ol></details></div>
- <div class="sec-h"><span class="num">4</span><h3>قبل الرفع: فحص دقيقة</h3></div><div class="card"><div class="opts">${CH.map(([k,l])=>`<button class="opt ${t.check[k]?'on':''}" data-chk="${k}"><span class="box">${t.check[k]?'✓':''}</span><span>${l}</span></button>`).join('')}</div>
- <p style="margin-top:10px" class="${nCh===5?'':'muted'}">${nCh===5?'تقريرك يغطي كل ما ينظر إليه المدرب. ارفعه في نمو.':`غطّيت ${nCh} من 5. ${CH.filter(([k])=>!t.check[k]).map(([,l])=>'راجع: '+l).slice(0,1).join('')}`}</p>
- <div class="row" style="margin-top:8px">${nomuBtn('افتح نمو لرفع التقرير ↗','')}<button class="btn sec" data-tstat="سلّم">رفعت التقرير في نمو</button></div> ${t.status==='سلّم'?'<span class="chip ok">مبروك، أنجزت مهمتك ✓</span>':''}</div>
- <button class="btn pri" style="width:100%;margin-top:22px" data-tv="paths">العودة إلى الصفحة الرئيسية</button></div>`;
-}
-function tplText(){
- const t=S.d.task,o=S.obs;
- return `تقرير مهمة التأمل والتعلم\n${PACK.name}\nالمعلم: ${S.me.name}\n\nهدفي الشخصي: ${S.d.goal.text}\nالأداة: ${S.d.tool.task?'أداة تقويم ذاتي لـ'+S.d.tool.task:''}\nالحصة: ${t.cls} - ${t.date}\nملاحظاتي من الحصة:\n- ماذا فعل الطلاب: ${o.did}\n- ماذا قالوا: ${o.said}\n- ما الذي فاجأني: ${o.surp}\n\n`+TQ.map((q,i)=>`${i+1}. ${q[0]}\n\n`).join('');
-}
-function tplDoc(){
- const t=S.d.task,o=S.obs;const p=s=>`<p>${h(s)}</p>`;
- return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:Arial;direction:rtl;font-size:12pt}h1{font-size:16pt;color:#172951}h2{font-size:13pt;color:#172951;margin-top:18pt}.g{color:#666;font-size:10pt}td{border:1px solid #ccc;padding:6pt;vertical-align:top}</style></head><body dir="rtl"><h1>تقرير مهمة التأمل والتعلم</h1>${p(PACK.name)}${p('المعلم: '+S.me.name)}
- <table style="border-collapse:collapse;width:100%"><tr><td>هدفي الشخصي</td><td>${h(S.d.goal.text)}</td></tr><tr><td>الأداة</td><td>${h(S.d.tool.task?'أداة تقويم ذاتي لـ'+S.d.tool.task+(S.d.tool.peer?' مع '+S.d.tool.peer:''):'')}</td></tr><tr><td>الحصة</td><td>${h(t.cls+' - '+t.date)}</td></tr><tr><td>ملاحظاتي من الحصة</td><td>ماذا فعل الطلاب: ${h(o.did)}<br>ماذا قالوا: ${h(o.said)}<br>ما الذي فاجأني: ${h(o.surp)}</td></tr></table>
- ${TQ.map((q,i)=>`<h2>${i+1}. ${h(q[0])}</h2><p class="g">يقابل في سلم التقدير: ${h(q[1])}</p><p>&nbsp;</p><p>&nbsp;</p>`).join('')}<h2>المرفقات</h2><p class="g">أضف صور أعمال الطلاب أو الأداة هنا.</p></body></html>`;
-}
-function download(){
- const blob=new Blob(['﻿'+(PACKS[PK].tplDoc||tplDoc)()],{type:'application/msword'});const a=document.createElement('a');
- a.href=URL.createObjectURL(blob);a.download='تقرير-مهمة-التأمل.doc';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
-}
-
 /* ===== تحميل المحتوى المشترك بعد كل عرض ===== */
 async function fillWall(el){
  const key=el.dataset.wl;try{const list=await rpc('t_wall',{p_code:S.me.code,p_pack:PK,p_wall:key});
@@ -634,6 +593,7 @@ function afterRender(){
  document.querySelectorAll('[data-wl]').forEach(fillWall);
  document.querySelectorAll('[data-peer]').forEach(fillPeer);
  if(S.tv==='act'&&S.act==='gallery')loadGallery();
+ {const x=document.getElementById('rpex');if(x&&S.rview.ex===PK)exShow()}
  if(PACKS[PK].after){if(S.tv==='act'&&document.getElementById('room'))PACKS[PK].after();else if(typeof stopRoom==='function')stopRoom()}
 }
 
@@ -653,6 +613,7 @@ async function login(code){
   try{const g=await rpc('t_get',{p_code:me.code,p_pack:pk});const srv=g&&g.data&&Object.keys(g.data).length?g.data:null;
    S.data[pk]=Object.assign(PACKS[pk].blank(),srv||local||{});S.live=g.live;S.timerEnd=g.timer_end;if(pk==='al')S.note=g.note}
   catch(e){S.data[pk]=Object.assign(PACKS[pk].blank(),local||{})}}
+ await repLoad();
  setPack(LS.get('taamul-pack','pk'));
  S.tv=me.name?'paths':'welcome';R();startTeacherPoll();
 }
@@ -674,6 +635,7 @@ async function loadDash(force){
  try{const d=await rpc('tr_dash',{p_key:S.tr.key,p_cohort:S.tr.cohort,p_pack:PK});
   if(!d){LS.del('taamul-trkey');S.tr.key='';S.tr.dash=null;return trLogin('كلمة غير صحيحة.')}
   S.tr.dash=d;S.trainer=d.trainer||S.trainer;S.live=d.cohort.live_act||'nomu';S.timerEnd=d.cohort.timer_end;
+  if(S.tr.tab==='tasks')await loadReps();
   if(force||!typing())R();
  }catch(e){if(force)trLogin('تعذّر الاتصال. تأكد من الإنترنت.')}
 }
@@ -747,9 +709,12 @@ function trGoals(r,c){
 }
 function trTasks(r,c){
  if(!r.length)return empty(c);
- const ST=['لم يخطط','خطط','طبّق','سلّم'];const cnt=ST.map(s=>r.filter(x=>x.status===s).length);
- return `<p class="muted" style="margin-bottom:12px">الحالة يحدّثها المعلم بنفسه من صفحة «مهمتي».</p><div class="card stack">${ST.map((s,i)=>`<div><div class="row sp"><span>${s}</span><b>${cnt[i]}</b></div><div class="bar"><span style="width:${cnt[i]/r.length*100}%;background:${['var(--line)','var(--lagoon)','var(--warn)','var(--ok)'][i]}"></span></div></div>`).join('')}</div>
- <div class="scroll" style="margin-top:14px"><table class="tbl"><thead><tr><th>المعلم</th><th>الحالة</th><th>الحصة</th></tr></thead><tbody>${r.map(x=>`<tr><td>${h(x.name)}</td><td><span class="chip ${x.status==='سلّم'?'ok':x.status==='لم يخطط'?'cor':''}">${x.status}</span></td><td class="muted">${h([(x.d.task||{}).cls,(x.d.task||{}).date].filter(Boolean).join(' · '))}</td></tr>`).join('')}</tbody></table></div>`;
+ const ST=['لم يخطط','خطط','طبّق','سلّم'];const cnt=ST.map(s=>r.filter(x=>x.status===s).length);const RP=S.tr.reps;const by={};(RP||[]).forEach(x=>by[x.code]=x);
+ if(RP===undefined||(RP===null&&!S.tr.repsTried)){S.tr.repsTried=true;setTimeout(()=>loadReps().then(()=>{if(S.tr.tab==='tasks')R()}),0)}
+ const op=S.tr.repOpen,pg=S.tr.repPg;const nd=(RP||[]).filter(x=>x.status==='downloaded').length,nw=(RP||[]).filter(x=>x.status==='writing').length;
+ return `<p class="muted" style="margin-bottom:12px">ترى هنا حالة كل معلم فقط. ولا يظهر لك نص التقرير إلا إذا شاركه المعلم معك.</p><div class="card stack">${ST.map((s,i)=>`<div><div class="row sp"><span>${stLabel(PK,s)}</span><b>${cnt[i]}</b></div><div class="bar"><span style="width:${cnt[i]/r.length*100}%;background:${['var(--line)','var(--lagoon)','var(--warn)','var(--ok)'][i]}"></span></div></div>`).join('')}</div>
+ ${RP===null&&S.tr.repsTried?'<p class="tip">تعذّر تحميل حالة التقارير. تأكد من تشغيل ملف التحديث رقم 5 في قاعدة البيانات.</p>':`<div class="grid3" style="margin-top:12px"><div class="kpi"><b>${nw}</b>يكتبون الآن</div><div class="kpi"><b>${nd}</b>نزّلوا الملف</div><div class="kpi"><b>${(RP||[]).filter(x=>x.shared).length}</b>شاركوه معك</div></div>`}
+ <div class="scroll" style="margin-top:14px"><table class="tbl"><thead><tr><th>المعلم</th><th>المهمة</th><th>${PK==='cd'?'الخطة':'التقرير'}</th>${PK==='cd'?'':'<th>الحصة</th>'}<th></th></tr></thead><tbody>${r.map(x=>{const p=by[x.code];const s=p?REPST[p.status]||REPST.writing:['لم يبدأ','cor'];return `<tr><td>${h(x.name)}</td><td><span class="chip ${x.status==='سلّم'?'ok':x.status==='لم يخطط'?'cor':''}">${stLabel(PK,x.status)}</span></td><td><span class="chip ${s[1]}">${s[0]}</span></td>${PK==='cd'?'':`<td class="muted">${h([(x.d.task||{}).cls,(x.d.task||{}).date].filter(Boolean).join(' · '))}</td>`}<td>${p&&p.shared?`<button class="btn sm" data-trrep="${x.code}">${op===x.code?'إغلاق':'اقرأ'}</button>`:''}</td></tr>${op===x.code?`<tr><td colspan="5"><div class="pgs">${pg==='none'?'<p class="muted">لم يعد هذا التقرير مشاركاً.</p>':pg?pg.map((u,i)=>`<img src="${u}" alt="صفحة ${i+1}">`).join(''):'<p class="muted">جارٍ الفتح…</p>'}</div></td></tr>`:''}`}).join('')}</tbody></table></div>`;
 }
 function qrSvg(t){try{const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){return '<div class="muted" style="padding-top:40px">QR</div>'}}
 const cardUrl=k=>BASE+'?c='+k;
@@ -795,7 +760,7 @@ function screen(){
  <div style="margin-top:30px" class="row sp"><div><p style="color:#b7c6df">${PACK.short}</p><h1>${h(a.t)}</h1><p style="color:#c9d6ea;font-size:20px">${h(a.d)}</p></div><span class="tmr" data-left>${fmt(left())}</span></div>
  ${PACKS[PK].screenTop?PACKS[PK].screenTop(a,r):''}${scWallsHtml()}${PACKS[PK].screenExtra?PACKS[PK].screenExtra(a,r):''}
  ${a.id==='goal'||a.id==='pgoal'?`<div class="card" style="margin-top:28px;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:#fff"><h2>${nGoals} من ${r.length} اعتمدوا أهدافهم</h2><div class="bar" style="margin-top:12px;background:rgba(255,255,255,.2)"><span style="width:${r.length?nGoals/r.length*100:0}%;background:#f2785c"></span></div></div>`:''}
- ${a.id==='task'?`<div class="reflect" style="margin-top:28px;background:rgba(255,255,255,.08)"><p>قبل أن تغادر: اشرح خطتك لزميلك في 30 ثانية.</p></div>`:''}
+ ${a.id==='task'||a.id==='ptask'?`<div class="reflect" style="margin-top:28px;background:rgba(255,255,255,.08)"><p>المطلوب: ما حدث فعلاً في حصتك، لا خطة درس. قبل أن تغادر: افتح «ابدأ تقريرك» واكتب الصف والموعد.</p></div>`:''}
  <p style="margin-top:40px;color:#b7c6df">للدخول: امسح رمز بطاقتك أو افتح ${h(location.host+location.pathname)}</p></div>`;
 }
 
@@ -805,9 +770,9 @@ function getPath(p){return p.split('.').reduce((o,k)=>o[k],S.d)}
 let miniT=null;
 app.addEventListener('input',e=>{
  const el=e.target;
+ if(S.mode==='teacher'&&S.me&&repInput(el))return;
  if(el.id==='stq'){S.st.q=el.value;document.querySelectorAll('tr[data-n]').forEach(r=>r.hidden=!!el.value.trim()&&!r.dataset.n.includes(el.value.trim()));return}
  if(PACKS[PK].input&&PACKS[PK].input(el))return;
- if(el.dataset.obs){S.obs[el.dataset.obs]=el.value;LS.set('taamul-obs',S.obs);return}
  const b=el.dataset.bind;if(!b)return;setPath(b,el.value);save();
  if(b.startsWith('tool.')){const pv=document.getElementById('tprev');if(pv)pv.innerHTML=toolPreview(S.d.tool);const pb=document.getElementById('tpubb');if(pb)pb.disabled=toolCrit(S.d.tool).length<3||!S.d.tool.task}
  if(b==='goal.text'){const x=document.getElementById('gtx');if(x){x.textContent=el.value;x.nextElementSibling.textContent=el.value}const q=document.getElementById('gq');if(q)q.innerHTML=qChips(quality(S.d.goal))}
@@ -815,6 +780,8 @@ app.addEventListener('input',e=>{
 app.addEventListener('click',async e=>{
  const el=e.target.closest('button');if(!el)return;const d=el.dataset;const D=S.d;
  try{
+ if(d.trrep)return trRepOpen(d.trrep);
+ if(Object.keys(d).some(k=>k.startsWith('rp')))return await repClick(el,d);
  if(PACKS[PK].click&&Object.keys(d).some(k=>PACKS[PK].clickKeys.includes(k))){const r=await PACKS[PK].click(el,d,D);if(r==='done')return;if(r==='render')return R()}
  if(d.scan!==undefined){const v=document.getElementById('code').value.trim().toUpperCase();if(!v){toast('اكتب رمز البطاقة');return}return login(v)}
  if(d.start!==undefined){const v=document.getElementById('nm').value.trim();if(v.length<2){toast('اكتب اسمك من فضلك');return}
@@ -823,7 +790,7 @@ app.addEventListener('click',async e=>{
  if(d.myname!==undefined){const v=document.getElementById('mynm').value.trim();if(v.length<2){toast('اكتب اسمك');return}const ok=await rpc('t_set_name',{p_code:S.me.code,p_name:v});if(ok){S.me.name=v;toast('حُفظ اسمك')}else toast('تعذّر الحفظ');return R()}
  if(d.ask){S.confirm=d.ask;return R()}
  if(d.cancel!==undefined){S.confirm=null;return R()}
- if(d.logout!==undefined){LS.del('taamul-code');if(S.me)Object.keys(PACKS).forEach(k=>LS.del(lsKey(k)));LS.del('taamul-obs');LS.del('taamul-obs-pk');clearInterval(tPoll);S.me=null;S.data={};S.d={};S.confirm=null;S.tv='scan';return R()}
+ if(d.logout!==undefined){if(repDirty.size)await repPush();if(repDirty.size){S.confirm=null;toast('آخر ما كتبته لم يصل إلى حسابك بعد. اتصل بالإنترنت ثم اخرج');return R()}const mc=S.me.code;for(const k of Object.keys(PACKS)){LS.del(repKey(k));idb('readwrite',s=>s.delete(mc+'-'+k)).catch(()=>{})}S.rep={};S.photos={};S.rview.step=0;S.rview.fin=false;S.rview.pages=S.rview.blob=null;LS.del('taamul-code');if(S.me)Object.keys(PACKS).forEach(k=>LS.del(lsKey(k)));LS.del('taamul-obs');LS.del('taamul-obs-pk');clearInterval(tPoll);S.me=null;S.data={};S.d={};S.confirm=null;S.tv='scan';return R()}
  if(d.trout!==undefined){LS.del('taamul-trkey');S.tr.key='';S.tr.dash=null;S.confirm=null;return trLogin()}
  if(d.trlogin!==undefined){const k=document.getElementById('tk').value.trim();if(!k)return;S.tr.key=k;LS.set('taamul-trkey',k);await loadDash(true);startTrainerPoll();rpc('tr_log',{p_key:k,p_cohort:S.tr.cohort,p_pack:PK,p_act:null,p_body:''}).then(l=>{S.tr.log=l}).catch(()=>{});return}
  if(d.tv){S.tv=d.tv;window.scrollTo(0,0)}
@@ -864,16 +831,11 @@ app.addEventListener('click',async e=>{
  else if(d.gset){const p=d.gset.indexOf(':');D.goal[d.gset.slice(0,p)]=d.gset.slice(p+1);save()}
  else if(d.gpeer){D.goal.peer[d.gpeer]=!D.goal.peer[d.gpeer];save()}
  else if(d.gfinal!==undefined){if(!D.goal.text.trim())return;D.goal.final=true;D.done.goal=true;save();toast('اعتُمد هدفك')}
- else if(d.copy){const txt=d.copy==='goal'?D.goal.text:(PACKS[PK].tplText||tplText)();try{await navigator.clipboard.writeText(txt);toast('نُسخ، الصقه في نمو')}catch(err){toast('تعذّر النسخ التلقائي، انسخه يدوياً')}return}
- else if(d.story){D.task.story=d.story;save()}
- else if(d.tev){const i=D.task.ev.indexOf(d.tev);if(i>=0)D.task.ev.splice(i,1);else D.task.ev.push(d.tev);save()}
- else if(d.tready!==undefined){D.task.ready=true;D.task.status='خطط';D.done.task=true;save();toast('خطتك جاهزة، تجدها في «مهمتي»')}
- else if(d.tstat){D.task.status=d.tstat;save();toast(d.tstat==='سلّم'?'أحسنت، أنجزت المهمة':'رائع، الخطوة التالية كتابة التقرير')}
- else if(d.chk){D.task.check[d.chk]=!D.task.check[d.chk];save()}
- else if(d.dl!==undefined){download();return}
+ else if(d.copy){const txt=D.goal.text;try{await navigator.clipboard.writeText(txt);toast('نُسخ، الصقه في نمو')}catch(err){toast('تعذّر النسخ التلقائي، انسخه يدوياً')}return}
+ else if(d.tready!==undefined){D.task.ready=true;D.task.status='خطط';D.done.task=true;save();toast('أحسنت! أكمل تقريرك في «مهمتي» بعد حصتك')}
  /* المدرب */
- else if(d.coh){S.tr.cohort=+d.coh;LS.set('taamul-trcoh',S.tr.cohort);S.tr.lastGen=[];return loadDash(true)}
- else if(d.tab){S.tr.tab=d.tab;if(d.tab==='log')rpc('tr_log',{p_key:S.tr.key,p_cohort:S.tr.cohort,p_pack:PK,p_act:null,p_body:''}).then(l=>{S.tr.log=l;if(S.tr.tab==='log')R()})}
+ else if(d.coh){S.tr.repOpen=null;S.tr.cohort=+d.coh;LS.set('taamul-trcoh',S.tr.cohort);S.tr.lastGen=[];return loadDash(true)}
+ else if(d.tab){S.tr.tab=d.tab;if(d.tab==='tasks'){S.tr.reps=undefined;S.tr.repsTried=false}if(d.tab==='log')rpc('tr_log',{p_key:S.tr.key,p_cohort:S.tr.cohort,p_pack:PK,p_act:null,p_body:''}).then(l=>{S.tr.log=l;if(S.tr.tab==='log')R()})}
  else if(d.live){await rpc('tr_set',{p_key:S.tr.key,p_cohort:S.tr.cohort,p_live:d.live,p_timer_end:null,p_wa:null});toast('ظهر للمعلمين شريط الانتقال');return loadDash(true)}
  else if(d.tstart){const end=new Date(Date.now()+actBy(d.tstart).min*60000).toISOString();await rpc('tr_set',{p_key:S.tr.key,p_cohort:S.tr.cohort,p_live:null,p_timer_end:end,p_wa:null});return loadDash(true)}
  else if(d.tstop!==undefined){await rpc('tr_set',{p_key:S.tr.key,p_cohort:S.tr.cohort,p_live:null,p_timer_end:null,p_wa:null});return loadDash(true)}
@@ -921,7 +883,7 @@ const ACTS2=[
  {id:'pstrat',t:'استراتيجيات حسب الهدف',min:5,mode:'فردي',d:'اختر ما يخدم هدف درسك، وأضفه لسلتك'},
  {id:'plan',t:'صمّم الجزء النشط',min:30,mode:'غرفة ثنائية',d:'نخطط الجزء الرئيس من الدرس مع زميل التخصص'},
  {id:'pgoal',t:'من المرآة إلى الهدف',min:15,mode:'فردي ثم ثنائي',d:'صُغ هدفك الشخصي في هذه الحقيبة'},
- {id:'ptask',t:'مهمة التأمل: خريطة التفاعل في صفي',min:15,mode:'فردي ثم ثنائي',d:'افهم المهمة وخطط لها قبل أن تغادر'}];
+ {id:'ptask',t:'مهمة التأمل: ابدأ تقريرك',min:10,mode:'فردي',d:'افهم المطلوب، وابدأ تقريرك قبل أن تغادر'}];
 const SHORT2={pnomu:'نمو',mirror:'المرآة',opening:'البداية',needs:'الحاجات',imap:'الخريطة',pstrat:'الاستراتيجيات',plan:'الجزء النشط',pgoal:'الهدف',ptask:'المهمة'};
 
 const DOMS=[['cm','إدارة الصف','إجراءات واضحة، وتوقعات سلوكية، وبيئة آمنة ومنظمة'],['ts','استراتيجيات التدريس','اختيار مقصود يناسب الهدف، مع نمذجة وسقالات'],['cc','التواصل الفعّال','توجيه واضح، وحوار يفتح المجال لأفكار الطلاب']];
@@ -962,13 +924,7 @@ const PATS=['نشط جداً','هادئ أو منسحب','متعثر في الب
 const USTRAT=['العمل الجماعي','طرح الأسئلة على الصف','الشرح والنمذجة','أدوات التحقق التكويني','التعلم الذاتي بأوراق العمل','المناقشة الصفية'];
 const CHTYPE=['التركيز','الدافعية','الثقة','الفهم','التنظيم'];
 
-const STORY2={
- ar:{s:'لغة عربية',who:'أ. سلطان، لغة عربية، الصف الخامس',days:['اختار حصة القراءة الجهرية، وحدد أربعة طلاب بأنماط مختلفة سمّاهم (أ، ب، ج، د) دون أسمائهم.','في الحصة دوّن لكل طالب: كيف شارك، وما الذي ساعده أو أعاقه. لاحظ أن (ب) لا يقرأ إلا إذا طُلب منه.','حلل استراتيجيته المعتادة «القراءة بالدور»: خدمت (أ)، لكنها أربكت (ب) وأبطأت (ج).','كتب تأمله في صفحة: سيجرب «القراءة الثنائية» ليقرأ (ب) لزميله قبل أن يقرأ أمام الصف.','رفع الخريطة والتأمل في نمو، وأجاب عن أسئلة التقويم الذاتي.']},
- ma:{s:'رياضيات',who:'أ. فيصل، رياضيات، الأول المتوسط',days:['اختار حصة حل المعادلات، وحدد ثلاثة طلاب بأنماط مختلفة.','لاحظ أن ثلاثة طلاب فقط يجيبون عن أسئلته في كل مرة، وأن (ج) لا يبدأ الحل إلا بعد أن يرى زميله.','حلل استراتيجيته «طرح الأسئلة على الصف»: تكشف فهم المتحمسين فقط، ولا تخبره عن الباقين.','كتب تأمله: سيجرب اللوحات البيضاء الصغيرة ليجيب الجميع في اللحظة نفسها.','رفع الخريطة والتأمل في نمو، وأجاب عن أسئلة التقويم الذاتي.']},
- sc:{s:'علوم',who:'أ. عبدالرحمن، علوم، الصف السادس',days:['اختار حصة تجربة الدائرة الكهربائية، وحدد أربعة طلاب بأنماط مختلفة.','لاحظ في كل مجموعة طالباً واحداً يفعل كل شيء، و(ب) يكتفي بالمشاهدة.','حلل استراتيجيته «العمل الجماعي»: رفع الحماس، لكن بلا أدوار فاستحوذ النشطون.','كتب تأمله: سيعطي كل عضو دوراً محدداً (المنفّذ، والمدوّن، والملاحظ).','رفع الخريطة والتأمل في نمو، وأجاب عن أسئلة التقويم الذاتي.']}};
 const RQ2=['ما أوجه الاختلاف في التفاعل التي لاحظتها بين طلابك؟','ما استراتيجيات التدريس التي تبدو أكثر فاعلية في دعم التفاعل في صفك؟','ما التغيير البسيط الذي يمكنك إجراؤه لدعم تفاعل طالب أو مجموعة بشكل أفضل؟'];
-const TQ2=[['كيف أقوّم مدى نجاح استقصائي في ضوء هدفي والأدلة المتاحة؟','التقويم وفق الأهداف وتوظيف الأدلة'],['ما الذي نجح بصورة جيدة؟ ولماذا؟','التأمل النقدي'],['ما الذي لم يحدث كما توقعت؟ ولماذا؟','التأمل النقدي'],['ماذا تعلمت عن معتقداتي وممارساتي التدريسية؟','التأمل النقدي، وتطبيق المفاهيم الرئيسة'],['ما خطواتي القادمة؟','التوجهات المستقبلية']];
-
 const FAC2={
  pnomu:{g:'الترحيب، وتعريف المتدربين بالحقيبة ومراحلها، وتقويم معرفتهم القبلية.',s:['رحّب وذكّرهم بأن البطاقة نفسها تعمل في هذه الحقيبة.','اعرض مراحل الحقيبة: 3 ساعات حضورية، ثم ساعتان عن بعد، ثم 4 ساعات للمهمة في المدرسة، ثم ساعة متزامنة.','وجّههم إلى نمو: دليل الحقيبة، ثم التقويم القبلي، ثم استبانة TALIS.'],t:'لا تتدخل في إجاباتهم على التقويم القبلي، فصدقها يهمك في التقرير.'},
  mirror:{g:'نقطة انطلاق ذاتية في المحاور الثلاثة، يعود إليها المعلم عند صياغة هدفه.',s:['اعرض المحاور الثلاثة في دقيقة.','اطلب تقييماً سريعاً من 1 إلى 5 وجملة واحدة.','اعرض متوسطات المجموعة على الشاشة، وعلّق على أضعف محور.'],t:'التقييم ليس اختباراً. قل لهم: «كن صادقاً، فلا أحد يرى أرقامك».'},
@@ -978,7 +934,7 @@ const FAC2={
  pstrat:{g:'ربط اختيار الاستراتيجية بهدف التعلم، لا بالعادة.',s:['بعد العرض، اطلب منهم تصفح الاستراتيجيات حسب الهدف.','اطلب إضافة اثنتين على الأقل إلى السلة.'],t:'السلة هي مصدر الفكرة في الهدف الشخصي والمهمة الثالثة.'},
  plan:{g:'تخطيط الجزء النشط من درس مع زميل من التخصص نفسه، باستراتيجية وخيار وتحقق وسقالة.',s:['اطلب من كل معلم اختيار تخصصه ودعوة زميله.','30 دقيقة: يعبئان الخطة المشتركة.','من تبويب «الغرف» اختر خطتين أو ثلاثاً واعرضها على الشاشة للنقاش.'],t:'شجّعهم على الجلوس متجاورين إن أمكن، فالغرفة حل لمن لا يستطيع.'},
  pgoal:{g:'صياغة هدف شخصي مرتبط بالحقيبة، يبني على هدف التعلم النشط ومرآة البداية.',s:['ذكّرهم بهدفهم السابق.','6 خطوات قصيرة في المنصة.','يعرض كل معلم هدفه على زميله.'],t:'تابع تبويب «الأهداف» وأرسل ملاحظة للأهداف التي تحتاج تحسيناً.'},
- ptask:{g:'فهم مهمة التأمل الجديدة: خريطة تفاعل لـ3 أو 4 طلاب وتحليل استراتيجية يستخدمها.',s:['وضّح ما هي وما ليست: ملاحظة لا تشخيص، ولا أسماء حقيقية.','اعرض مثال المعلم من تخصصهم.','قبل أن يغادروا: يشرح كل معلم خطته لزميله في 30 ثانية.'],t:'ذكّرهم بالمهلة: خمسة أيام دراسية للرفع في نمو.'}};
+ ptask:{g:'فهم مهمة التأمل وبدء التقرير: خريطة تفاعل لـ3 أو 4 طلاب وتحليل استراتيجية يستخدمها المعلم أصلاً.',s:['أكّد الجملة الأهم: ملاحظة لا تشخيص، ولا خطة درس، ولا أسماء حقيقية.','يفتح المتدربون التقرير المكتمل ويتصفحونه.','يحددون الصف والموعد والطلاب الثلاثة والاستراتيجية.'],t:'اسألهم قبل المغادرة: من طلابك الثلاثة؟ والمهلة خمسة أيام دراسية للرفع في نمو.'}};
 
 /* ===== الحالة ===== */
 const blankPK=()=>({done:{},nomu:{},basket:[],mirror:{r:{cm:0,ts:0,cc:0},txt:'',share:true,sent:false,pid:null,after:'',focus:''},
@@ -998,7 +954,6 @@ const BADGES2=[
  {id:'impact',i:'🌱',n:'صاحب الأثر',d:'رفعت تقرير مهمة التأمل',ok:d=>d.task.status==='سلّم'}];
 
 S.obs2=LS.get('taamul-obs-pk',{a:{},b:{},c:{},d:{},st:{help:'',not:'',adapt:''}});
-const saveObs2=()=>LS.set('taamul-obs-pk',S.obs2);
 
 /* ===== الأنشطة ===== */
 function aPNomu(){
@@ -1067,69 +1022,6 @@ const PGOALEX=`<div class="stack" style="margin-top:8px"><div class="ex bad">أ�
 <div class="ex good">في حصة القراءة للصف الرابع سأبدأ بإجراء دخول ثابت من ثلاث خطوات، وسأعرف أنه نجح عندما يبدأ الطلاب العمل خلال دقيقتين.<br><small class="muted">لغة عربية</small></div>
 <div class="ex good">في حل المسائل للثاني المتوسط سأستخدم «فكّر – زاوج – شارك» قبل استقبال الإجابات، وسأعرف أنه نجح من عدد الطلاب المختلفين الذين يشاركون.<br><small class="muted">رياضيات</small></div>
 <div class="ex good">في تجربة الدائرة الكهربائية للصف السادس سأعطي كل عضو دوراً محدداً، وسأرصد على خريطة التفاعل مشاركة الطالبين الهادئين.<br><small class="muted">علوم</small></div></div>`;
-function aPTask(){
- const t=S.d.task;const st=STORY2[t.story]||STORY2.ar;
- return `<div class="reflect"><p>في صف من صفوفك، اختر 3 أو 4 طلاب بأنماط تفاعل مختلفة، ولاحظ كيف يشاركون وما الذي يدعمهم أو يعيقهم. ثم حلل استراتيجية أو اثنتين تستخدمهما عادة: من تخدم؟ ومن لا تخدم؟ وكيف تعدّلهما؟ وارفع خريطة التفاعل وتأملاً قصيراً في نمو خلال خمسة أيام.</p></div>
- <div class="split" style="margin-top:14px"><div class="card"><b style="color:var(--ok)">ما هي</b><ul style="margin:6px 0;padding-inline-start:20px"><li>ملاحظة وتعرّف على أنماط التفاعل</li><li>3 أو 4 طلاب فقط، برموز لا بأسماء</li><li>تحليل استراتيجيات تستخدمها أصلاً</li><li>تأمل من 200 إلى 300 كلمة</li></ul></div><div class="card"><b style="color:var(--coral)">ما ليست</b><ul style="margin:6px 0;padding-inline-start:20px"><li>ليست تشخيصاً للطلاب ولا تصنيفاً لهم</li><li>لا أسماء حقيقية ولا معلومات شخصية</li><li>لا تحتاج استراتيجية جديدة</li><li>لا توجد إجابة واحدة صحيحة</li></ul></div></div>
- <div class="sec-h"><span class="num">1</span><h3>شاهد معلماً نفّذها</h3></div><div class="tabs">${Object.entries(STORY2).map(([k,v])=>`<button class="btn sm ${t.story===k?'on':''}" data-story="${k}">${v.s}</button>`).join('')}</div>
- <div class="card white" style="margin-top:8px"><b>${st.who}</b><ol style="margin:8px 0;padding-inline-start:22px">${st.days.map(d=>`<li>${d}</li>`).join('')}</ol><p class="muted">مثال توضيحي.</p></div>
- <div class="sec-h"><span class="num">2</span><h3>بطاقة خطتي</h3></div><div class="card white stack">
- <div><span class="muted">هدفي</span><p>${h(S.d.goal.text||'لم تصغ هدفك بعد، ارجع إلى «من المرآة إلى الهدف».')}</p></div>
- <div class="split"><div><label for="tcl">الفصل</label><input type="text" id="tcl" data-bind="task.cls" placeholder="مثال: 5/2" value="${h(t.cls)}"></div><div><label for="tdt">موعد الحصة</label><input type="text" id="tdt" data-bind="task.date" placeholder="مثال: الثلاثاء، الحصة الثالثة" value="${h(t.date)}"></div></div>
- <div><span class="muted">الطلاب الذين سألاحظهم (برموز فقط)</span>${t.stu.map((s,i)=>`<div class="card" style="margin-top:8px;padding:10px"><b>الطالب (${s.k})</b><div class="q" style="margin-top:6px">${PATS.map(p=>`<button class="btn sm ${s.p===p?'on':''}" data-tstu="${i}:${p}">${p}</button>`).join('')}</div></div>`).join('')}
- <div class="row" style="margin-top:8px">${t.stu.length<4?'<button class="btn sm" data-tstuadd>+ طالب رابع</button>':''}${t.stu.length>3?'<button class="btn sm" data-tstudel>حذف الطالب الرابع</button>':''}</div></div>
- <div><span class="muted">استراتيجيات أستخدمها عادة وسأحللها (واحدة أو اثنتان)</span><div class="opts" style="margin-top:6px">${USTRAT.map(x=>{const on=t.us.includes(x);return `<button class="opt ${on?'on':''}" data-tus="${h(x)}"><span class="box">${on?'✓':''}</span><span>${x}</span></button>`}).join('')}</div></div></div>
- <div class="sec-h"><span class="num">3</span><h3>اشرحها لزميلك في 30 ثانية</h3></div><p>«من الطلاب الذين ستلاحظهم؟ وأي استراتيجية ستحلل؟» إن استطعت شرحها بوضوح فأنت جاهز.</p><div class="row"><span class="tmr" id="mini">00:30</span><button class="btn sm" data-mini="30">ابدأ</button></div>
- <button class="opt ${t.teach?'on':''}" data-tog="task.teach" style="margin-top:10px"><span class="box">${t.teach?'✓':''}</span><span>زميلي فهم خطتي</span></button>
- ${t.ready?'<p style="margin-top:14px"><span class="chip ok">خطتك جاهزة ✓ ستجدها في «مهمتي» طوال الأيام الخمسة</span></p>':`<button class="btn pri" style="width:100%;margin-top:14px" data-pready ${t.teach&&t.cls&&t.stu.filter(s=>s.p).length>=3&&t.us.length?'':'disabled'}>خطتي جاهزة</button><p class="muted">يُفعّل بعد كتابة الفصل، وتحديد نمط 3 طلاب، واختيار استراتيجية، وتأكيد زميلك.</p>`}${doneBtn('ptask')}`;
-}
-
-/* ===== مهمتي ===== */
-function myTaskPK(){
- const t=S.d.task;const o=S.obs2;
- const ST=['لم يخطط','خطط','طبّق','سلّم'];const idx=ST.indexOf(t.status);
- const CH=[['a','ذكرت هدفي وربطته بمفهوم من الحقيبة'],['b','خريطة لـ3 أو 4 طلاب برموز لا بأسماء'],['c','لكل طالب: كيف يشارك، وما يدعمه أو يعيقه، ونوع التحدي'],['d','حللت استراتيجية أو اثنتين: من تخدم ومن لا تخدم وكيف أعدلها'],['e','تأمل من 200 إلى 300 كلمة يجيب عن الأسئلة الثلاثة'],['f','أجبت عن أسئلة التقويم الذاتي من الأدلة لا من الانطباع'],['g','كتبت خطوة محددة سأجربها في المرة القادمة']];
- const nCh=CH.filter(([k])=>t.check[k]).length;
- const stu=t.stu.filter(s=>s.p);
- return `<div class="band">${RIP}<div class="wrap"><div class="hero" style="padding-top:22px"><p class="soft" style="margin:0">${h(PACK.short)}</p><h1>مهمتي</h1><p>خريطة تفاعل لطلاب قليلين، وتحليل استراتيجية تستخدمها، وتأمل قصير. ارفعها في نمو خلال خمسة أيام دراسية من جلستك.</p>
- <div class="steps" style="margin-top:12px">${ST.slice(1).map((s,i)=>`<i class="${idx>i?'on':''}"></i>`).join('')}</div><div class="row sp soft" style="font-size:13px"><span>خططت</span><span>لاحظت</span><span>سلّمت</span></div></div></div></div>
- <div class="wrap">
- <div class="sec-h"><span class="num">1</span><h3>قبل الحصة</h3></div><div class="card"><p><span class="muted">هدفي:</span> ${h(S.d.goal.text||'لم يُصغ بعد')}</p><p><span class="muted">الحصة:</span> ${h(t.cls||'…')} · ${h(t.date||'…')}</p><p><span class="muted">الطلاب:</span> ${stu.length?stu.map(s=>`(${s.k}) ${h(s.p)}`).join('، '):'…'}</p><p><span class="muted">سأحلل:</span> ${h(t.us.join('، ')||'…')}</p><p class="muted">تذكير: رموز فقط، لا أسماء حقيقية ولا معلومات شخصية.</p></div>
- <div class="sec-h"><span class="num">2</span><h3>أثناء الحصة أو بعدها مباشرة</h3></div><p class="muted">بطاقة ملاحظة لكل طالب. ما تكتبه هنا يبقى على جهازك فقط ويدخل قالب تقريرك.</p>
- <div class="stack">${(stu.length?stu:[{k:'أ',p:''}]).map((s,i)=>{const key='abcd'[i];const x=o[key]||{};return `<div class="card"><b>الطالب (${s.k})</b> <span class="chip">${h(s.p||'')}</span>
- <label style="margin-top:8px">كيف شارك؟</label><textarea data-obs2="${key}.how">${h(x.how)}</textarea>
- <label style="margin-top:8px">ما الذي دعم تفاعله أو أعاقه؟</label><textarea data-obs2="${key}.sup">${h(x.sup)}</textarea>
- <div style="margin-top:8px"><span class="muted">نوع التحدي</span><div class="q" style="margin-top:4px">${CHTYPE.map(c=>`<button class="btn sm ${x.ch===c?'on':''}" data-och="${key}:${c}">${c}</button>`).join('')}</div></div></div>`}).join('')}</div>
- <div class="card stack" style="margin-top:12px"><b>الاستراتيجية التي حللتها: ${h(t.us.join('، ')||'…')}</b>
- <div><label>من خدمته من الطلاب؟ وكيف؟</label><textarea data-obs2="st.help">${h(o.st.help)}</textarea></div>
- <div><label>من لم تخدمه بالقدر نفسه؟ ولماذا؟</label><textarea data-obs2="st.not">${h(o.st.not)}</textarea></div>
- <div><label>كيف أعدّلها لتدعمهم بصورة أفضل؟</label><textarea data-obs2="st.adapt">${h(o.st.adapt)}</textarea></div>
- <button class="btn sec" data-tstat="طبّق">أنهيت الملاحظة</button></div>
- <div class="sec-h"><span class="num">3</span><h3>بعد الحصة: اكتب تقريرك</h3></div><div class="card stack"><p>نزّل القالب، وستجد فيه هدفك وخريطة التفاعل وتحليلك مكتوبة مسبقاً. اكتب التأمل (200 إلى 300 كلمة) وأجب عن أسئلة التقويم الذاتي، ثم ارفعه في نمو.</p>
- <div class="row"><button class="btn pri" data-dl>نزّل قالب التقرير (Word)</button><button class="btn" data-copy="tpl">انسخ نص القالب</button></div>
- <details><summary class="muted" style="cursor:pointer">أسئلة التأمل الثلاثة</summary><ol style="padding-inline-start:22px">${RQ2.map(q=>`<li>${q}</li>`).join('')}</ol></details>
- <details><summary class="muted" style="cursor:pointer">أسئلة التقويم الذاتي الخمسة</summary><ol style="padding-inline-start:22px">${TQ2.map(q=>`<li>${q[0]}</li>`).join('')}</ol></details></div>
- <div class="sec-h"><span class="num">4</span><h3>قبل الرفع: فحص دقيقة</h3></div><div class="card"><div class="opts">${CH.map(([k,l])=>`<button class="opt ${t.check[k]?'on':''}" data-chk="${k}"><span class="box">${t.check[k]?'✓':''}</span><span>${l}</span></button>`).join('')}</div>
- <p style="margin-top:10px" class="${nCh===CH.length?'':'muted'}">${nCh===CH.length?'تقريرك يغطي كل ما ينظر إليه المدرب. ارفعه في نمو.':`غطّيت ${nCh} من ${CH.length}. ${CH.filter(([k])=>!t.check[k]).map(([,l])=>'راجع: '+l).slice(0,1).join('')}`}</p>
- <div class="row" style="margin-top:8px">${nomuBtn('افتح نمو لرفع التقرير ↗','')}<button class="btn sec" data-tstat="سلّم">رفعت التقرير في نمو</button></div> ${t.status==='سلّم'?'<span class="chip ok">مبروك، أنجزت مهمتك ✓</span>':''}</div>
- <button class="btn pri" style="width:100%;margin-top:22px" data-tv="paths">العودة إلى الصفحة الرئيسية</button></div>`;
-}
-function tplTextPK(){
- const t=S.d.task,o=S.obs2;const stu=t.stu.filter(s=>s.p);
- return `تقرير مهمة التأمل والتعلم\n${PK2.name}\nالمعلم: ${S.me.name}\n\nهدفي الشخصي: ${S.d.goal.text}\nالحصة: ${t.cls} - ${t.date}\n\nالجزء الأول: خريطة التفاعل\n`+
- stu.map((s,i)=>{const x=o['abcd'[i]]||{};return `الطالب (${s.k}) - ${s.p}\n- كيف يشارك: ${x.how||''}\n- ما يدعم تفاعله أو يعيقه: ${x.sup||''}\n- نوع التحدي: ${x.ch||''}`}).join('\n')+
- `\n\nالجزء الثاني: الاستراتيجيات (${t.us.join('، ')})\n- من خدمت: ${o.st.help}\n- من لم تخدم ولماذا: ${o.st.not}\n- كيف أعدّلها: ${o.st.adapt}\n\nالجزء الثالث: التأمل (200 إلى 300 كلمة)\n`+RQ2.map((q,i)=>`${i+1}. ${q}\n\n`).join('')+`\nالتقويم الذاتي\n`+TQ2.map((q,i)=>`${i+1}. ${q[0]}\n\n`).join('');
-}
-function tplDocPK(){
- const t=S.d.task,o=S.obs2;const stu=t.stu.filter(s=>s.p);const p=s=>`<p>${h(s)}</p>`;const sp='<p>&nbsp;</p><p>&nbsp;</p>';
- return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:Arial;direction:rtl;font-size:12pt}h1{font-size:16pt;color:#172951}h2{font-size:13pt;color:#172951;margin-top:16pt}.g{color:#666;font-size:10pt}td,th{border:1px solid #bbb;padding:5pt;vertical-align:top;font-size:11pt}th{background:#e0f2f3}</style></head><body dir="rtl"><h1>تقرير مهمة التأمل والتعلم</h1>${p(PK2.name)}${p('المعلم: '+S.me.name)}${p('هدفي الشخصي: '+(S.d.goal.text||''))}${p('الحصة: '+t.cls+' - '+t.date)}
- <h2>الجزء الأول: خريطة التفاعل</h2><p class="g">رموز فقط، دون أسماء حقيقية أو معلومات شخصية. ملاحظة وتعرّف، لا تشخيص ولا تصنيف.</p>
- <table style="border-collapse:collapse;width:100%"><tr><th>الطالب</th><th>كيف يشارك عادة؟</th><th>ما يدعم تفاعله أو يعيقه</th><th>نوع التحدي</th></tr>${(stu.length?stu:[{k:'أ',p:''},{k:'ب',p:''},{k:'ج',p:''}]).map((s,i)=>{const x=o['abcd'[i]]||{};return `<tr><td>(${h(s.k)}) ${h(s.p)}</td><td>${h(x.how)}</td><td>${h(x.sup)}</td><td>${h(x.ch)}</td></tr>`}).join('')}</table>
- <h2>الجزء الثاني: الاستراتيجيات وإجراءات المعلم</h2>${p('الاستراتيجية: '+t.us.join('، '))}<table style="border-collapse:collapse;width:100%"><tr><th>من خدمت؟ وكيف؟</th><td>${h(o.st.help)}</td></tr><tr><th>من لم تخدم بالقدر نفسه؟ ولماذا؟</th><td>${h(o.st.not)}</td></tr><tr><th>كيف أعدّلها؟</th><td>${h(o.st.adapt)}</td></tr></table>
- <h2>الجزء الثالث: التأمل المكتوب (200 إلى 300 كلمة)</h2>${RQ2.map((q,i)=>`<p><b>${i+1}. ${h(q)}</b></p>${sp}`).join('')}
- <h2>التقويم الذاتي</h2>${TQ2.map((q,i)=>`<p><b>${i+1}. ${h(q[0])}</b></p><p class="g">يقابل في سلم التقدير: ${h(q[1])}</p>${sp}`).join('')}</body></html>`;
-}
-
 /* ===== الغرف ===== */
 S.room={id:null,act:null,kind:null,data:null,after:0,msgs:[],list:null,pairs:null,showAll:false,edited:{},timer:null};
 const RT={}; // مؤقتات حفظ الخانات
@@ -1195,7 +1087,6 @@ function pairListHtml(){
 
 /* ===== التفاعل الخاص بالحقيبة ===== */
 function pkInput(el){
- if(el.dataset.obs2){const [a,b]=el.dataset.obs2.split('.');S.obs2[a]=S.obs2[a]||{};S.obs2[a][b]=el.value;saveObs2();return true}
  if(el.dataset.rf){const k=el.dataset.rf;clearTimeout(RT[k]);RT[k]=setTimeout(async()=>{RT[k]=null;try{await rpc('t_room_set',{p_code:S.me.code,p_room:S.room.id,p_field:k,p_value:el.value});
    if(S.room.data)S.room.data.card[k]=el.value;const pv=document.getElementById('rprev');if(pv&&S.room.data)pv.innerHTML=planPreview(S.room.data.card);
    if(!S.room.edited[k]){S.room.edited[k]=1;S.d.g.edits=(S.d.g.edits||0)+1;save()}}catch(e){setNet(false)}},600);return true}
@@ -1217,8 +1108,7 @@ async function pkClick(el,d,D){
  if(d.tstuadd!==undefined){D.task.stu.push({k:'د',p:''});save();return 'render'}
  if(d.tstudel!==undefined){D.task.stu=D.task.stu.slice(0,3);save();return 'render'}
  if(d.tus){const i=D.task.us.indexOf(d.tus);if(i>=0)D.task.us.splice(i,1);else if(D.task.us.length<2)D.task.us.push(d.tus);else{toast('واحدة أو اثنتان تكفي');return 'done'}save();return 'render'}
- if(d.pready!==undefined){D.task.ready=true;D.task.status='خطط';D.done.ptask=true;save();toast('خطتك جاهزة، تجدها في «مهمتي»');return 'render'}
- if(d.och){const[k,c]=d.och.split(':');S.obs2[k]=S.obs2[k]||{};S.obs2[k].ch=S.obs2[k].ch===c?'':c;saveObs2();return 'render'}
+ if(d.pready!==undefined){D.task.ready=true;D.task.status='خطط';D.done.ptask=true;save();toast('أحسنت! أكمل تقريرك في «مهمتي» بعد حصتك');return 'render'}
  if(d.gfinal!==undefined){if(!D.goal.text.trim())return 'done';D.goal.final=true;D.done.pgoal=true;save();toast('اعتُمد هدفك');return 'render'}
  // الغرف
  if(d.rjoin){el.disabled=true;const id=await rpc('t_room_join',{p_code:S.me.code,p_pack:PK,p_act:S.room.act,p_label:d.rjoin});if(!id){toast('تعذّر الدخول');return 'done'}
@@ -1278,15 +1168,466 @@ function pkScreenExtra(a){
  return `<div class="scrooms">${L.map(x=>`<section class="scpane"><h2>${x.kind==='pair'?x.members.map(m=>h(m.name.split(' ')[0])).join(' و'):'غرفة '+h(x.label)}</h2>${F.map(([k,l])=>(x.card[k]||'').trim()?`<p><small>${l}</small><br>${h(x.card[k])}</p>`:'').join('')}</section>`).join('')}</div>`;
 }
 
+/* ======================================================================
+   مساعد كتابة التقرير: المحتوى
+   ====================================================================== */
+const CMODELS=[
+ ['التدريس الفردي مع الملاحظة','معلم يدرّس الصف، والآخر يلاحظ طلاباً محددين أو يجمع بيانات عن تعلمهم.'],
+ ['التدريس الفردي مع الدعم','معلم يقود الدرس، والآخر يتنقل بين الطلاب ويساند من يحتاج.'],
+ ['التدريس المتوازي','ينقسم الصف إلى مجموعتين، ويقدّم المعلمان المحتوى نفسه في الوقت ذاته.'],
+ ['التدريس بنظام المحطات','يتنقل الطلاب بين محطات مختلفة، ويتولى كل معلم محطة أو أكثر.'],
+ ['التدريس الجماعي','يقدّم المعلمان الدرس معاً للصف كله، ويتقاسمان الشرح والحوار.'],
+ ['التدريس البديل','يتبادل المعلمان الأدوار: أحدهما مع أغلب الصف، والآخر مع مجموعة صغيرة لتهيئة أو إعادة شرح أو إثراء.']];
+const CHOW=['شرح مباشر','مناقشة','عمل فردي','عمل ثنائي','عمل جماعي','محطات','نشاط تطبيقي'];
+const LINKS={al:['التقويم التكويني','الاستقصاء','استقلالية المتعلم','الدافعية','وضوح المعايير','تقويم الأقران'],
+ pk:['إدارة الصف','استراتيجيات التدريس','التواصل الفعّال','الجدارة','الاستقلالية','الانتماء','السقالات التعليمية','التمايز']};
+
+/* لكل خطوة: العنوان، والسؤال، والإرشاد، والخانات، والمثال الضعيف وسبب ضعفه. المثال القوي يؤخذ من التقرير النموذجي */
+const REP={
+al:{
+ must:'المطلوب: ما حدث فعلاً في حصتك. ليست خطة درس ولا درساً نموذجياً.',
+ prep:['اختر حصة واحدة من جدولك خلال الأيام الخمسة.','قدّم لطلابك الأداة التي صممتها، وبيّن لهم معاييرها.','دعهم يستخدمونها في عملهم، ولاحظ ما يفعلون.','دوّن ملاحظاتك في الحصة نفسها أو بعدها مباشرة.'],
+ bring:['صورتان من أعمال الطلاب، دون وجوههم أو أسمائهم','عبارتان قالهما طلابك أو كتبوهما','رقم واحد: كم طالباً عدّل عمله أو شارك؟','شيء واحد فاجأك أو لم يحدث كما توقعت'],
+ steps:[
+  {id:'info',t:'الحصة والأداة',q:'أين طبّقت؟ وماذا طبّقت؟',f:[['goal','هدفي الشخصي','هدفك الذي كتبته في نمو',3],['cls','الصف والمادة','مثال: الخامس، لغة عربية',0],['lesson','الدرس','مثال: كتابة فقرة وصفية',0],['date','متى؟','مثال: الثلاثاء، الحصة الثالثة',0],['tool','الأداة التي استخدمها الطلاب','مثال: تقويم ذاتي بثلاثة معايير',0]]},
+  {id:'why',t:'المواءمة',q:'لماذا اخترت هذه الأداة؟ وكيف تخدم هدفك وأهداف الحقيبة؟',f:[['why','','اكتب السبب من واقع صفك',4]],min:15,ck:['why'],bad:'اخترتها لأنها مفيدة وتطور مهاراتي.',bw:'لا يذكر مشكلة في صفه، ولا فكرة من الحقيبة.'},
+  {id:'what',t:'ماذا فعلت',q:'ماذا فعلت في الحصة خطوة بخطوة؟ وكيف قدّمت الأداة لطلابك؟',hint:'اكتب بصيغة الماضي، كأنك تحكيها لزميل لم يحضر.',f:[['what','','بدأت بـ… ثم طلبت من الطلاب… وبعدها…',6]],min:30,ck:['past'],bad:'التمهيد: يعرض المعلم صورة. الأهداف: أن يكتب الطالب فقرة. الإجراءات: يشرح المعلم ثم يوزع الأوراق.',bw:'هذه خطة درس، لا وصف لما حدث.'},
+  {id:'evi',t:'الأدلة',q:'ماذا رأيت وسمعت؟',hint:'رقم، أو عبارة قالها طالب، أو تغيّر رأيته في عمل. هذه الخطوة هي قلب التقرير.',f:[['evi','','عدد الطلاب الذين… قال أحدهم: «…»',6]],min:20,ck:['ev'],photos:true,bad:'تفاعل الطلاب بشكل ممتاز وكانت الحصة ممتعة.',bw:'انطباع عام. لا رقم فيه ولا عبارة ولا عمل طالب.'},
+  {id:'judge',t:'الحكم على النجاح',q:'إلى أي حد تحقق هدفك؟ وما الدليل؟',hint:'عد إلى هدفك: ما العلامة التي قلت إنك ستعرف بها نجاحه؟',f:[['judge','','تحقق كله أو بعضه أو لم يتحقق، والدليل…',4]],min:15,ck:['ev'],bad:'تحقق الهدف بالكامل والحمد لله.',bw:'حكم بلا دليل، ولا يقارن بما وعد به في هدفه.'},
+  {id:'worked',t:'ما نجح',q:'ما الذي نجح بصورة جيدة؟ ولماذا؟',f:[['worked','','نجح… لأن…',4]],min:15,ck:['why'],bad:'نجحت الأداة كثيراً.',bw:'لا يحدد ما الذي نجح، ولا يفسر السبب.'},
+  {id:'not',t:'ما لم ينجح',q:'ما الذي لم يحدث كما توقعت؟ ولماذا؟',hint:'التعثر مقبول. المهم أن تفسره.',f:[['not','','توقعت أن… لكن… والسبب في رأيي…',4]],min:15,ck:['why'],bad:'لم أواجه أي صعوبات.',bw:'لا تخلو تجربة أولى من تعثر، وغيابه يوحي بأن التأمل ناقص.'},
+  {id:'link',t:'الربط بالحقيبة',q:'أي مفهوم من الحقيبة ظهر في حصتك؟ وأين رأيته؟',f:[['link','','ظهر مفهوم… عندما…',4]],chips:'links',min:15,bad:'طبّقت التقويم التكويني والاستقصاء والدافعية.',bw:'أسماء مفاهيم فقط، دون موقف من الحصة يوضحها.'},
+  {id:'learn',t:'ما تعلمته',q:'ماذا تعلمت عن معتقداتك وممارساتك التدريسية؟',hint:'أكمل: «كنت أظن أن… والآن أرى أن…».',f:[['learn','','كنت أظن أن… والآن…',4]],min:12,bad:'تعلمت أهمية التعلم النشط.',bw:'يصلح لأي معلم وأي حصة. ما الذي تغيّر عندك أنت؟'},
+  {id:'next',t:'الخطوة القادمة',q:'ما الشيء المحدد الذي ستفعله في المرة القادمة؟',f:[['next','','في حصة… سـ…',3]],min:10,bad:'سأستمر في تطوير نفسي.',bw:'لا يذكر ماذا سيفعل ولا متى.'}]},
+pk:{
+ must:'المطلوب: ملاحظة 3 أو 4 طلاب في صفك، وتحليل استراتيجية تستخدمها أصلاً. ليست خطة درس ولا درساً نموذجياً.',
+ prep:['اختر حصة واحدة، وحدد 3 أو 4 طلاب بأنماط تفاعل مختلفة.','درّس كعادتك. لا تحتاج استراتيجية جديدة.','لاحظ كل طالب: كيف يشارك؟ وما الذي يساعده أو يعيقه؟','دوّن ملاحظاتك في الحصة نفسها أو بعدها مباشرة، برموز لا بأسماء.'],
+ bring:['لكل طالب: موقف واحد رأيته أو عبارة قالها','ما الذي ساعد كل طالب أو أعاقه','من خدمته استراتيجيتك المعتادة؟ ومن لم تخدمه؟'],
+ steps:[
+  {id:'info',t:'الحصة والهدف',q:'أين لاحظت طلابك؟',f:[['goal','هدفي الشخصي','هدفك الذي كتبته في نمو',3],['cls','الصف والمادة','مثال: الأول المتوسط، رياضيات',0],['date','متى؟','مثال: الأحد، الحصة الثانية',0]]},
+  {id:'why',t:'المواءمة',q:'لماذا اخترت هؤلاء الطلاب؟ وكيف تخدم ملاحظتهم هدفك وأهداف الحقيبة؟',f:[['why','','اكتب السبب من واقع صفك',4]],min:15,ck:['why'],bad:'اخترتهم لأن مستوياتهم مختلفة.',bw:'لا يربط الاختيار بهدفه ولا بفكرة من الحقيبة.'},
+  {id:'map',t:'خريطة التفاعل',q:'كيف شارك كل طالب؟',hint:'صف ما رأيته، ولا تشخّص. رموز فقط، دون أسماء أو معلومات شخصية.',special:'stu',bad:'الطالب (ب) ضعيف وخجول ولا يحب المادة.',bw:'حكم على الطالب، لا وصف لما فعله في الحصة.'},
+  {id:'strat',t:'تحليل استراتيجيتك',q:'اختر استراتيجية تستخدمها عادة: من تخدم؟ ومن لا تخدم؟',f:[['shelp','من خدمته من الطلاب؟ وكيف؟','خدمت (أ) لأن…',3],['snot','من لم تخدمه بالقدر نفسه؟ ولماذا؟','لم تخدم (ب) لأن…',3],['sadapt','كيف تعدّلها لتدعمهم؟','سأضيف… قبل…',3]],chips:'us',min:8,bad:'العمل الجماعي مفيد لجميع الطلاب.',bw:'لا توجد استراتيجية تخدم الجميع بالقدر نفسه.'},
+  {id:'r1',t:'التأمل 1 من 3',q:'ما أوجه الاختلاف في التفاعل التي لاحظتها بين طلابك؟',f:[['r1','','قارن بين طالبين على الأقل',6]],count:1,min:40,bad:'الطلاب يختلفون في قدراتهم وميولهم.',bw:'كلام عام يقال عن أي صف. اذكر طلابك أنت.'},
+  {id:'r2',t:'التأمل 2 من 3',q:'ما استراتيجيات التدريس التي تبدو أكثر فاعلية في دعم التفاعل في صفك؟',f:[['r2','','في صفي، كان الأكثر أثراً… والدليل…',6]],count:1,min:40,ck:['ev'],bad:'التعلم التعاوني والعصف الذهني من أفضل الاستراتيجيات.',bw:'رأي عام. ما الذي رأيته في صفك يؤيده؟'},
+  {id:'r3',t:'التأمل 3 من 3',q:'ما التغيير البسيط الذي يمكنك إجراؤه لدعم تفاعل طالب أو مجموعة؟',f:[['r3','','مع الطالب (…) سأجرب…',6]],count:1,min:40,bad:'سأهتم بالطلاب أكثر وأشجعهم.',bw:'لا يحدد الطالب ولا التغيير.'},
+  {id:'link',t:'الربط بالحقيبة',q:'أي مفهوم من الحقيبة يفسر ما رأيته؟ وأين ظهر؟',f:[['link','','ظهر مفهوم… عندما…',4]],chips:'links',min:15,bad:'استخدمت التمايز والسقالات.',bw:'أسماء مفاهيم فقط، دون موقف يوضحها.'},
+  {id:'judge',t:'الحكم على النجاح',q:'كيف تقوّم مدى نجاح استقصائك في ضوء هدفك والأدلة؟',f:[['judge','','وصلت إلى… والدليل من الخريطة…',4]],min:15,ck:['ev'],bad:'كان الاستقصاء ناجحاً جداً.',bw:'حكم بلا دليل من الخريطة.'},
+  {id:'worked',t:'ما نجح',q:'ما الذي نجح بصورة جيدة؟ ولماذا؟',f:[['worked','','نجح… لأن…',4]],min:12,ck:['why'],bad:'كل شيء سار بشكل جيد.',bw:'لا يحدد ما نجح، ولا يفسره.'},
+  {id:'not',t:'ما لم ينجح',q:'ما الذي لم يحدث كما توقعت؟ ولماذا؟',f:[['not','','توقعت أن… لكن… والسبب…',4]],min:12,ck:['why'],bad:'لا يوجد.',bw:'المفاجآت الصغيرة هي مادة التأمل.'},
+  {id:'learn',t:'ما تعلمته',q:'ماذا تعلمت عن معتقداتك وممارساتك التدريسية؟',hint:'أكمل: «كنت أظن أن… والآن أرى أن…».',f:[['learn','','كنت أظن أن… والآن…',4]],min:12,bad:'تعلمت أن مراعاة الفروق الفردية مهمة.',bw:'يصلح لأي معلم. ما الذي تغيّر عندك أنت؟'},
+  {id:'next',t:'الخطوة القادمة',q:'ما الشيء المحدد الذي ستفعله بعد هذا؟',f:[['next','','في حصة… سـ…',3]],min:10,bad:'سأطبق ما تعلمته.',bw:'لا يذكر ماذا سيفعل ولا متى.'}]},
+cd:{
+ must:'المطلوب هنا: خطة درس مشتركة مع زميل، على النموذج المعتمد. تصميم الدرس هو المهمة نفسها، ولا يُشترط تنفيذه.',
+ prep:['اختر زميلاً تصمم معه الدرس، ودرساً قادماً.','اتفقا على نموذج واحد من نماذج التدريس التشاركي الستة.','اكتب الخطة هنا، وحدد دور كل معلم في كل مرحلة.','ارفع الخطة في نمو، وانشر الملخص في المنتدى، وعلّق على خطتي زميلين.'],
+ bring:['اسم زميلك ومادته','عنوان الدرس وزمن الحصة','النموذج الذي اتفقتما عليه','ما الذي سيفعله كل منكما في الصف'],
+ steps:[
+  {id:'model',t:'النموذج والهدف',q:'أي نموذج من نماذج التدريس التشاركي ستستخدم؟',special:'model',f:[['goal','هدفي الشخصي','هدفك الذي كتبته في نمو',3],['why','لماذا يناسب هذا النموذج درسك وهدفك؟','اخترناه لأن…',3]],min:8,bad:'اخترناه لأنه أفضل النماذج.',bw:'لا يوجد نموذج أفضل دائماً. اربطه بحاجة درسك.'},
+  {id:'info',t:'بيانات الخطة',q:'من يدرّس؟ ولمن؟',f:[['t1','المعلم الأول ومادته','مثال: أ. عبدالرحمن، علوم',0],['t2','المعلم الثاني ومادته','مثال: أ. نايف، مهارات رقمية',0],['cls','الصف','مثال: السادس',0],['subj','المادة','مثال: علوم',0],['time','الزمن بالدقائق','45',0]]},
+  {id:'what',t:'الموضوع والمفاهيم',q:'ما موضوع الدرس؟ وماذا سيتعلم الطلاب؟',f:[['topic','موضوع الدرس','مثال: الدائرة الكهربائية',0],['what','ماذا؟ المفاهيم أو المهارات الجديدة','اثنان أو ثلاثة',3]],min:4,bad:'الكهرباء.',bw:'عنوان وحدة كاملة. ما المفاهيم المحددة لهذه الحصة؟'},
+  {id:'goals',t:'أهداف الدرس',q:'لماذا يتعلم الطلاب هذا؟ وماذا سيستطيعون فعله في نهاية الحصة؟',f:[['goals','','في نهاية الحصة سيستطيع الطالب أن…',4]],min:12,bad:'أن يفهم الطالب الدائرة الكهربائية.',bw:'«يفهم» لا يُلاحَظ. ماذا سيفعل الطالب لتعرف أنه فهم؟'},
+  {id:'roles',t:'دور كل معلم',q:'كيف ستتوزع الأدوار والمسؤوليات بينكما؟',hint:'هذه الخطوة هي ما يميز الخطة التشاركية عن خطة عادية.',f:[['r1','دور المعلم الأول','يقود… ويتابع…',3],['r2','دور المعلم الثاني','يتولى… ويدعم…',3]],min:8,bad:'يتعاون المعلمان في تنفيذ الدرس.',bw:'لا يوضح ماذا يفعل كل واحد منهما.'},
+  {id:'phases',t:'مراحل الحصة',q:'ماذا يحدث في كل مرحلة من الحصة؟',hint:'لكل مرحلة: الزمن، والوصف، والأسلوب، والوسائل، ومن يفعل ماذا وأين.',special:'phases',bad:'10 دقائق: شرح الدرس. 30 دقيقة: تطبيق.',bw:'لا يظهر دور المعلم الثاني، ولا ما يفعله الطلاب.'},
+  {id:'assess',t:'التقويم والواجب',q:'كيف ستتحققان من تعلم الطلاب؟',f:[['assess','الملاحظات البناءة والتقويم','تقويم ذاتي أو تبادلي أو ملاحظة…',3],['hw','الواجب المنزلي (إن وُجد)','متى يُراجع السابق؟ ومتى يُكلف الجديد؟',2,1],['notes','ملاحظات أخرى (اختياري)','',2,1]],min:6,bad:'أسئلة شفوية.',bw:'من يسأل؟ ومتى؟ وماذا تفعلان بالنتيجة؟'},
+  {id:'sum',t:'ملخص المنتدى',q:'لخّص خطتك لزملائك في المنتدى',hint:'من 150 إلى 200 كلمة عن ثلاثة أشياء: هدف الدرس، وبنيته، ودور كل معلم.',f:[['sum','','هدف درسنا… يبدأ الدرس بـ… يتولى المعلم الأول…',8]],count:2,bad:'صممت درساً في العلوم بنظام المحطات وكان جميلاً.',bw:'لا يعرف القارئ الهدف ولا البنية ولا الأدوار.'},
+  {id:'peers',t:'التعليق على زميلين',q:'علّق على خطتي درس لزميلين في المنتدى',special:'peers',bad:'خطة رائعة، بالتوفيق.',bw:'مجاملة. لا تفيد زميلك في تطوير تصميمه.'},
+  {id:'judge',t:'الحكم على التصميم',q:'كيف تقوّم نجاح تصميمك في ضوء هدفك والأدلة المتاحة؟',hint:'أدلتك هنا: الخطة نفسها، ونقاشك مع زميلك، وتعليقات الزملاء.',f:[['judge','','حقق التصميم… والدليل…',4]],min:12,bad:'التصميم ناجح.',bw:'بلا دليل ولا رجوع إلى الهدف.'},
+  {id:'worked',t:'ما نجح',q:'ما الذي نجح بصورة جيدة في التصميم المشترك؟ ولماذا؟',f:[['worked','','نجح… لأن…',4]],min:12,ck:['why'],bad:'التعاون كان ممتازاً.',bw:'ما الذي أنتجه التعاون ولم تكن لتصل إليه وحدك؟'},
+  {id:'not',t:'ما لم ينجح',q:'ما الذي لم يسر كما توقعت؟ ولماذا؟',f:[['not','','توقعت… لكن… والسبب…',4]],min:12,ck:['why'],bad:'ضيق الوقت.',bw:'سبب عام. أين أثّر الوقت؟ وماذا غيّرتما بسببه؟'},
+  {id:'learn',t:'ما تعلمته',q:'ماذا تعلمت عن معتقداتك وممارساتك التدريسية؟',hint:'أكمل: «كنت أظن أن… والآن أرى أن…».',f:[['learn','','كنت أظن أن… والآن…',4]],min:12,bad:'تعلمت أهمية العمل الجماعي.',bw:'يصلح لأي معلم. ما الذي تغيّر عندك أنت؟'},
+  {id:'next',t:'الخطوة القادمة',q:'ما خطوتك القادمة؟',f:[['next','','في… سـ…',3]],min:10,bad:'سأستمر في التعاون.',bw:'مع من؟ وفي أي درس؟ ومتى؟'}]}};
+
+/* التقارير النموذجية: توضيحية، ومنها تؤخذ الأمثلة القوية في كل خطوة */
+const EX={
+al:{name:'ماجد (مثال توضيحي)',f:{
+ goal:'في حصة التعبير للصف الخامس سأجرّب سلم تقويم ذاتي بثلاثة معايير، وسأعرف أنه نجح عندما يعدّل نصف الطلاب فقراتهم بناءً عليه.',
+ cls:'الخامس، لغة عربية (28 طالباً)',lesson:'كتابة فقرة وصفية',date:'الثلاثاء، الحصة الثالثة',tool:'تقويم ذاتي بثلاثة معايير ومقياس «نعم / ليس بعد»',
+ why:'طلابي يسلّمون الفقرة ثم ينتظرون حكمي عليها، لأنهم لا يعرفون معنى الجودة. فكرة التقويم الذاتي في الحقيبة تنقل هذا الحكم إلى الطالب نفسه، وهذا هو هدفي بالضبط.',
+ what:'كتب الطلاب فقراتهم في ربع ساعة. ثم عرضت المعايير الثلاثة على السبورة، وطبّقناها معاً على فقرة قصيرة كتبتها أنا وفيها نقص مقصود. بعد ذلك وزّعت الأداة، وقوّم كل طالب فقرته، وأعطيتهم ثماني دقائق للتعديل قبل التسليم. لم أصحح شيئاً أثناء ذلك، واكتفيت بالمرور والسؤال: «أين ترى هذا المعيار في فقرتك؟».',
+ evi:'عدّل 11 طالباً من 28 فقراتهم. أغلب التعديلات كانت إضافة وصف حسي، مثل «رائحة الخبز» بدل «مكان جميل». قال أحدهم: «كنت أظن أن فقرتي كاملة حتى سألت نفسي». وسألني طالبان: «ما معنى مكتمل؟». واختار 9 طلاب «نعم» في كل المعايير مع أن فقراتهم سطران فقط.',
+ judge:'تحقق هدفي جزئياً. كنت أنتظر أن يعدّل نصف الطلاب (14)، وعدّل 11. لكن التعديلات نفسها كانت جيدة: قارنت ثلاث فقرات قبل التعديل وبعده، فوجدت في كل منها جملتين جديدتين على الأقل.',
+ worked:'نجح تطبيق المعايير على فقرتي الناقصة أمامهم، لأن الطلاب ضحكوا من الأخطاء ثم بحثوا عن مثلها في فقراتهم. رأوا الجودة قبل أن يحكموا عليها.',
+ not:'توقعت أن المعايير واضحة، لكن معيار «فقرتي مكتملة» فُهم بطرق مختلفة. والسبب أنني كتبته بلغتي لا بلغتهم، ولم أضع له مثالاً. لذلك اختار بعضهم «نعم» دون تفكير.',
+ links:['التقويم التكويني','استقلالية المتعلم'],
+ link:'ظهر التقويم التكويني عندما استخدم الطلاب النتيجة فوراً لتحسين فقراتهم قبل التسليم، لا بعد وضع الدرجة. وظهرت استقلالية المتعلم عندما قلّت أسئلة «هل هذا صحيح يا أستاذ؟» في آخر الحصة.',
+ learn:'كنت أظن أن طلاب الخامس لا يستطيعون الحكم على أعمالهم. والآن أرى أن المشكلة كانت في أنني لم أشرح لهم على أي أساس يحكمون.',
+ next:'في حصة التعبير القادمة سأستبدل معيار «مكتملة» بـ«فيها ثلاث جمل على الأقل ووصف بحاستين»، وسأطلب من الطلاب صياغة المعيار الرابع بأنفسهم.'}},
+pk:{name:'فيصل (مثال توضيحي)',f:{
+ goal:'في حصص المعادلات للأول المتوسط سأستخدم «فكّر – زاوج – شارك» قبل استقبال الإجابات، وسأعرف أنه نجح من عدد الطلاب المختلفين الذين يشاركون.',
+ cls:'الأول المتوسط، رياضيات',date:'الأحد، الحصة الثانية',
+ why:'أهدف إلى توسيع دائرة المشاركة، لذلك اخترت طالباً يجيب دائماً وآخر لا يجيب أبداً وثالثاً يتردد في البدء. مقارنتهم تكشف لي من تخدمه أسئلتي ومن تتركه خارج الدرس.',
+ stu:[{p:'نشط جداً',how:'رفع يده في 7 أسئلة من 9، وأجاب قبل أن أكمل السؤال مرتين.',sup:'تدعمه الأسئلة السريعة. ويعيقه أنه لا يكتب خطوات الحل.',ch:'التنظيم'},
+  {p:'هادئ أو منسحب',how:'لم يرفع يده في أي سؤال. لكن دفتره فيه حل صحيح لثلاث مسائل.',sup:'يدعمه العمل المكتوب والسؤال بصوت منخفض قرب مقعده. ويعيقه الجواب أمام الصف.',ch:'الثقة'},
+  {p:'متعثر في البدء',how:'انتظر 4 دقائق ونظر إلى دفتر زميله، ثم بدأ وأكمل المسألة وحده.',sup:'يدعمه مثال محلول أمامه. ويعيقه البدء من صفحة فارغة.',ch:'الفهم'}],
+ us:['طرح الأسئلة على الصف'],
+ shelp:'خدمت (أ)، لأنه سريع ويحب المنافسة، فبقي منتبهاً طوال الحصة.',
+ snot:'لم تخدم (ب) لأن الجواب العلني يحرجه، ولا (ج) لأن السؤال ينتهي قبل أن يفهم المطلوب.',
+ sadapt:'أعطي دقيقة تفكير صامتة، ثم دقيقة بين كل طالبين، ثم أختار من يجيب بدل انتظار الأيدي المرفوعة.',
+ r1:'الفرق بين طلابي الثلاثة ليس في الفهم كما كنت أتوقع، بل في الطريق الذي يظهر به الفهم. الطالب (أ) يفكر بصوت مرتفع ويجيب قبل أن يتأكد، فيبدو الأقوى في الصف. والطالب (ب) صامت تماماً، لكن دفتره كشف حلاً صحيحاً لثلاث مسائل، منها واحدة أخطأ فيها (أ). أما (ج) فلا ينقصه الحل، بل البداية: ما إن رأى الخطوة الأولى حتى أكمل وحده. لو حكمت عليهم من المشاركة الشفوية فقط لأخطأت في اثنين من ثلاثة.',
+ r2:'في صفي، كان المرور بين المقاعد مع سؤال هادئ أكثر أثراً من السؤال أمام الجميع. حين وقفت بجانب (ب) وقلت: «أرني كيف بدأت»، شرح لي خطوتين بجملتين واضحتين، وهذا أول شرح أسمعه منه منذ بداية الفصل. وساعد المثال المحلول على السبورة الطالب (ج) على البدء في أقل من دقيقة في المسألة الثانية، بعد أن انتظر أربع دقائق في الأولى. أما الأسئلة السريعة فقد أبقت الحصة نشطة، لكنها جمعت الإجابات من ستة طلاب فقط.',
+ r3:'مع الطالب (ب) سأبدأ بتغيير صغير: قبل أن أستقبل أي إجابة، يكتب كل طالب حله في دقيقة، ثم يقارنه بحل زميله في دقيقة أخرى. بهذا يدخل (ب) النقاش وقد تأكد من إجابته مع شخص واحد، لا أمام ثلاثين طالباً. وسأترك مثالاً محلولاً على طرف السبورة ليعود إليه (ج) متى احتاج. وسأسجل أسماء من أجابوا في كل حصة على ورقة صغيرة، لأعرف إن اتسعت الدائرة فعلاً أم أنني أتخيل ذلك.',
+ links:['التواصل الفعّال','الجدارة','السقالات التعليمية'],
+ link:'ظهرت الحاجة إلى الجدارة عند (ب): حين تأكد من صحة حله تكلم بثقة. وظهر أثر السقالات عند (ج)، فالمثال المحلول كان كافياً ليبدأ دون مساعدتي.',
+ judge:'أجاب الاستقصاء عن سؤالي: أسئلتي المعتادة وصلت إلى 6 طلاب من 30. والدليل في الخريطة أن (ب) و(ج) كانا يعرفان الحل ولم أعلم بذلك إلا من دفتريهما.',
+ worked:'نجحت الملاحظة برموز ثلاثة فقط، لأنها جعلتني أركز على مواقف محددة بدل الانطباع العام عن الصف كله.',
+ not:'توقعت أن ألاحظ وأدرّس في الوقت نفسه بسهولة، لكن فاتني تدوين ما فعله (أ) في منتصف الحصة، لأنني كنت أشرح على السبورة.',
+ learn:'كنت أظن أن الصامت لا يعرف. والآن أرى أن طريقتي في السؤال هي التي أخفت معرفته عني.',
+ next:'في حصص الأسبوع القادم سأبدأ كل مسألة بدقيقة كتابة صامتة، وسأعيد رسم الخريطة للطلاب الثلاثة أنفسهم بعد أسبوعين.'}},
+cd:{name:'عبدالرحمن (مثال توضيحي)',f:{
+ model:'التدريس بنظام المحطات',goal:'أن أصمم مع زميلي درساً يعمل فيه كل طالب بيده، وأعرف نجاحه من مشاركة كل عضو في مجموعته.',
+ why:'اخترناه لأن أدوات التجربة تكفي ثلاث مجموعات فقط، ولأن المحطات تتيح لكل معلم مجموعة صغيرة يراها عن قرب.',
+ t1:'أ. عبدالرحمن، علوم',t2:'أ. نايف، مهارات رقمية',cls:'السادس',subj:'علوم',time:'45',
+ topic:'الدائرة الكهربائية البسيطة',what:'مكونات الدائرة (بطارية، وسلك، ومصباح)، والفرق بين الدائرة المغلقة والمفتوحة.',
+ goals:'في نهاية الحصة سيستطيع الطالب أن يركّب دائرة تضيء المصباح، وأن يفسر لزميله لماذا ينطفئ عند فتحها. وأهميتها أنها تساعده على فهم الأجهزة في بيته واستخدامها بأمان.',
+ r1:'يقود التهيئة، ويدير محطة التركيب، ويتابع السلامة في استخدام الأدوات.',
+ r2:'يدير محطة المحاكاة الرقمية، ويضبط وقت التنقل، ويتابع المحطة الثالثة المستقلة.',
+ ph:[{m:'5',what:'تهيئة: مصباح لا يضيء، ما السبب؟',how:'مناقشة',tools:'مصباح وبطارية وسلك مقطوع',who:'المعلم الأول أمام الصف يطرح السؤال. المعلم الثاني يوزع الطلاب على المحطات. الطلاب يتوقعون السبب.'},
+  {m:'30',what:'ثلاث محطات، 10 دقائق لكل محطة: تركيب، ومحاكاة، وتفسير',how:'محطات، عمل جماعي',tools:'أدوات الدائرة، جهاز لوحي لكل مجموعة، ورقة عمل',who:'المعلم الأول في محطة التركيب. المعلم الثاني في محطة المحاكاة ويمر على محطة التفسير. لكل طالب دور: منفّذ، أو مدوّن، أو ملاحظ.'},
+  {m:'7',what:'عرض النتائج: كل مجموعة تفسر حالة واحدة',how:'عمل جماعي، مناقشة',tools:'السبورة',who:'المعلم الثاني يدير العرض. المعلم الأول يصحح المفاهيم. ممثل كل مجموعة يشرح.'},
+  {m:'3',what:'بطاقة خروج: ارسم دائرة مغلقة وأخرى مفتوحة',how:'عمل فردي',tools:'بطاقات خروج',who:'المعلمان يجمعان البطاقات عند الباب. الطلاب يرسمون فرادى.'}],
+ assess:'ملاحظة: يسجل كل معلم من ركّب ومن فسّر في محطته. وبطاقة الخروج تقويم فردي، يفرزها المعلمان معاً بعد الحصة لتحديد من يحتاج إعادة شرح.',
+ hw:'لا يوجد واجب سابق. الواجب الجديد في آخر دقيقتين: عدّ ثلاثة أجهزة في البيت تعمل بدائرة مغلقة.',notes:'تجهيز الأدوات قبل الحصة بيوم، وفحص الأجهزة اللوحية.',
+ sum:'هدف درسنا أن يركّب طلاب الصف السادس دائرة كهربائية بسيطة تضيء المصباح، وأن يفسروا الفرق بين الدائرة المغلقة والمفتوحة بكلماتهم. اخترنا نموذج التدريس بنظام المحطات، لأن الأدوات تكفي ثلاث مجموعات فقط، ولأننا أردنا أن يعمل كل طالب بيده لا أن يشاهد.\nيبدأ الدرس بخمس دقائق نعرض فيها مصباحاً لا يضيء، ويتوقع الطلاب السبب. ثم تتنقل المجموعات بين ثلاث محطات، عشر دقائق لكل محطة: تركيب الدائرة، ومحاكاة رقمية تفتح الدائرة وتغلقها، ومحطة مستقلة لكتابة التفسير. بعد ذلك تعرض كل مجموعة حالة واحدة، ونختم ببطاقة خروج فردية يرسم فيها الطالب دائرتين، إحداهما مغلقة والأخرى مفتوحة، ويكتب تحت كل رسمة جملة تفسرها.\nيقود الأستاذ عبدالرحمن التهيئة ومحطة التركيب، ويتابع السلامة وتصحيح المفاهيم. ويدير الأستاذ نايف محطة المحاكاة، ويضبط وقت التنقل، ويمر على المحطة المستقلة، ثم يدير عرض المجموعات. وبعد الحصة نفرز البطاقات معاً لنحدد من يحتاج إلى إعادة شرح.\nسؤالنا لكم: كيف نضمن أن المحطة المستقلة لا تتحول إلى وقت ضائع حين ينشغل كل منا بمحطته؟',
+ pc1:true,pc2:true,
+ judge:'يحقق التصميم هدفي في إشراك كل طالب، والدليل أن لكل عضو في المجموعة دوراً مكتوباً في الخطة. لكن محطة التفسير بلا معلم ثابت، وقد لاحظ ذلك زميلان في المنتدى.',
+ worked:'نجح تقسيم الأدوار حسب خبرة كل منا، لأن زميلي اقترح المحاكاة الرقمية، ولم أكن لأفكر فيها وحدي.',
+ not:'توقعت أن نتفق على الزمن بسرعة، لكننا عدّلنا التوزيع ثلاث مرات، والسبب أننا لم نحسب وقت التنقل بين المحطات في البداية.',
+ learn:'كنت أظن أن التخطيط المشترك يستهلك وقتاً أكثر. والآن أرى أنه كشف ثغرات كنت سأكتشفها أمام الطلاب.',
+ next:'سننفذ الخطة في الأسبوع الثالث من الفصل القادم، وسنضيف بطاقة إرشاد في المحطة المستقلة.'}}};
+
+/* تعريف الحقيبة الثالثة: مساعد المهمة فقط إلى أن تُضاف أنشطة الجلسة */
+const PK3={id:'cd',name:'التصميم التعاوني وأشكال التدريس التشاركي المختلفة',short:'التصميم التعاوني'};
+const ACTS3=[{id:'ctask',t:'مهمة التأمل: ابدأ خطة درسك',min:10,mode:'فردي ثم ثنائي',d:'افهم المطلوب، ثم اكتب خطتك مع المساعد'}];
+const FAC3={ctask:{g:'فهم المهمة: خطة درس مشتركة بأحد النماذج الستة على النموذج المعتمد.',s:['وضّح الفرق عن المهمتين السابقتين: هنا تصميم الدرس هو المطلوب.','اعرض الخطة المكتملة من المنصة.','يختار كل معلم زميله ونموذجه، ويبدأ الخطة.'],t:'أكثر ما ينقص الخطط هو دور المعلم الثاني. اسألهم عنه.'}};
+const blankCD=()=>({done:{},nomu:{},basket:[],goal:{st:0,challenge:'',concept:'',cls:'',change:'',evidence:'',text:'',peer:{},final:false},task:{cls:'',date:'',check:{},status:'لم يخطط'},g:{posts:0,given:[]},badges:[]});
+const BADGES3=[{id:'plan',i:'📐',n:'المصمّم المشارك',d:'نزّلت خطة درسك المشتركة',ok:d=>!!d.done.ctask},{id:'impact',i:'🌱',n:'صاحب الأثر',d:'رفعت مهمتك في نمو',ok:d=>d.task.status==='سلّم'}];
+
+/* ======================================================================
+   مساعد كتابة التقرير: الحالة والحفظ
+   ====================================================================== */
+S.rep={};S.photos={};S.rview={step:0,fin:false,pages:null,blob:null,ex:null,busy:false};
+const repKey=pk=>'taamul-r-'+S.me.code+'-'+pk;
+const repBlank=()=>({f:{},did:'',step:0,quick:'',status:'',shared:false,ts:0});
+const REPR=()=>S.rep[PK]||(S.rep[PK]=repBlank());
+const words=t=>(String(t||'').trim().match(/\S+/g)||[]).filter(w=>/[\p{L}\p{N}]/u.test(w)).length;
+let repT=null,repBusy=false;const repDirty=new Set();
+/* القيم المبدئية مما كتبه المعلم سابقاً في المنصة */
+function repDef(pk,k){
+ const d=S.data[pk]||{},t=d.task||{};
+ if(k==='goal')return (d.goal&&d.goal.text)||'';
+ if(k==='cls'||k==='date')return t[k]||'';
+ if(k==='links')return [];
+ if(pk==='al'){const o=S.obs||{};
+  if(k==='tool')return d.tool&&d.tool.task?'تقويم ذاتي لـ'+d.tool.task:'';
+  if(k==='evi')return [o.did,o.said].filter(x=>(x||'').trim()).join('\n');
+  if(k==='not')return o.surp||''}
+ if(pk==='pk'){const o=S.obs2||{};
+  if(k==='stu')return (t.stu||[{},{},{}]).map((s,i)=>{const x=o['abcd'[i]]||{};return {p:s.p||'',how:x.how||'',sup:x.sup||'',ch:x.ch||''}});
+  if(k==='us')return (t.us||[]).slice();
+  const st=o.st||{};if(k==='shelp')return st.help||'';if(k==='snot')return st.not||'';if(k==='sadapt')return st.adapt||''}
+ if(pk==='cd'){if(k==='t1')return S.me?'أ. '+S.me.name:'';if(k==='ph')return [0,1,2].map(()=>({m:'',what:'',how:'',tools:'',who:''}))}
+ return '';
+}
+const REPF={al:['goal','cls','lesson','date','tool','why','what','evi','judge','worked','not','links','link','learn','next'],
+ pk:['goal','cls','date','why','stu','us','shelp','snot','sadapt','r1','r2','r3','links','link','judge','worked','not','learn','next'],
+ cd:['model','goal','why','t1','t2','cls','subj','time','topic','what','goals','r1','r2','ph','assess','hw','notes','sum','pc1','pc2','judge','worked','not','learn','next']};
+const rv=(k,pk=PK)=>{const f=(S.rep[pk]||repBlank()).f;return f[k]!==undefined?f[k]:repDef(pk,k)};
+const repAll=pk=>{const o={};REPF[pk].forEach(k=>o[k]=rv(k,pk));return o};
+function setRep(path,val){const r=REPR();const p=path.split('.');
+ if(p.length===1)r.f[p[0]]=val;else{if(r.f[p[0]]===undefined)r.f[p[0]]=JSON.parse(JSON.stringify(rv(p[0])));let o=r.f[p[0]];for(let i=1;i<p.length-1;i++)o=o[p[i]];o[p[p.length-1]]=val}
+ repTouch()}
+function repTouch(){const r=REPR();if(!r.status)r.status='writing';const t=S.d.task;if(PK==='cd'&&t.status==='لم يخطط'){t.status='خطط';save()}repSave()}
+function repSave(){if(!S.me)return;const r=REPR();r.ts=Date.now();LS.set(repKey(PK),r);repDirty.add(PK);S.rview.pages=null;S.rview.blob=null;clearTimeout(repT);repT=setTimeout(repPush,900)}
+async function repPush(){if(repBusy){clearTimeout(repT);repT=setTimeout(repPush,500);return}repBusy=true;const L=[...repDirty];repDirty.clear();
+ for(const pk of L){const r=S.rep[pk];try{const ok=await rpc('t_rep_save',{p_code:S.me.code,p_pack:pk,p_data:Object.assign({},r,{full:r.shared?repAll(pk):null}),p_status:r.status||'writing',p_shared:!!r.shared});if(!ok)throw 0;S.rview.offline=false}
+  catch(e){repDirty.add(pk);S.rview.offline=true}}
+ repBusy=false;const el=document.getElementById('rsave');if(el)el.textContent=repSaveMsg();if(repDirty.size){clearTimeout(repT);repT=setTimeout(repPush,8000)}}
+const repSaveMsg=()=>S.rview.offline?'محفوظ على هذا الجهاز، وسيُرسل إلى حسابك عند عودة الاتصال.':'يُحفظ تلقائياً. أكمل متى شئت ومن أي جهاز.';
+async function repLoad(){let srv={};try{srv=await rpc('t_rep_get',{p_code:S.me.code})||{}}catch(e){}
+ for(const pk of Object.keys(PACKS)){const loc=LS.get(repKey(pk),null),s=srv[pk]&&srv[pk].data;const r=s&&(!loc||(s.ts||0)>=(loc.ts||0))?s:loc;S.rep[pk]=Object.assign(repBlank(),r||{});delete S.rep[pk].full;
+  if(loc&&r===loc&&loc.ts)repDirty.add(pk)}
+ if(repDirty.size)repPush()}
+
+/* الصور على جهاز المعلم فقط */
+function idb(mode,fn){return new Promise((ok,no)=>{try{const q=indexedDB.open('taamul',1);q.onupgradeneeded=()=>q.result.createObjectStore('photos');q.onerror=()=>no(q.error);q.onsuccess=()=>{const tx=q.result.transaction('photos',mode);const rq=fn(tx.objectStore('photos'));tx.oncomplete=()=>{ok(rq&&rq.result);q.result.close()};tx.onerror=()=>no(tx.error)}}catch(e){no(e)}})}
+const phKey=()=>S.me.code+'-'+PK;
+async function photosLoad(){if(S.photos[PK])return;const pk=PK,key=phKey();S.photos[pk]=[];try{S.photos[pk]=await idb('readonly',s=>s.get(key))||[]}catch(e){}if(S.photos[pk].length&&S.tv==='mytask'&&!typing())R()}
+const photosSave=()=>{S.rview.pages=null;S.rview.blob=null;const key=phKey(),L=S.photos[PK];return idb('readwrite',s=>s.put(L,key)).catch(()=>{})};
+const loadImg=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
+async function shrink(file){const u=URL.createObjectURL(file);try{const i=await loadImg(u);const k=Math.min(1,1400/Math.max(i.naturalWidth,i.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);const o=c.toDataURL('image/jpeg',.82);c.width=c.height=0;return o}finally{URL.revokeObjectURL(u)}}
+
+/* ===== كشف النواقص (تنبيهات لا تمنع) ===== */
+const RX={ev:/[0-9٠-٩«»"“”]|قال|سأل|كتب|عدد|نصف|ثلث|ربع|طالبان|طالبين|واحد|اثن|ثلاث|أربع|خمس|ست[ةّ]|سبع|ثماني|تسع|عشر/,why:/لأن|بسبب|السبب|لذلك|لهذا|نتيجة|حيث|مما|كي |حتى /,
+ past:/(^|[\s،.:])(و?سوف|و?سأ(?!ل)\S{2,}|و?سيقوم|و?سيتم|يقوم المعلم|يشرح المعلم|يوزع المعلم|يعرض المعلم|الأهداف السلوكية|التمهيد:|الإجراءات:|الوسائل:|الأهداف:)/};
+/* هل الإجابة منسوخة من المثال؟ مقارنة كل ثلاث كلمات متتالية */
+const tri=t=>{const w=String(t||'').replace(/[\u064B-\u0652]/g,'').match(/[\p{L}\p{N}]+/gu)||[];const o=[];for(let i=0;i+2<w.length;i++)o.push(w.slice(i,i+3).join(' '));return o};
+const isCopy=(a,b)=>{const A=tri(a);if(A.length<5)return false;const B=new Set(tri(b));return A.filter(x=>B.has(x)).length/A.length>=.5};
+const stepTxt=(st,f,k)=>k?f[k]:st.special==='stu'?(f.stu||[]).map(s=>s.how+' '+s.sup).join(' '):st.special==='phases'?(f.ph||[]).map(p=>[p.what,p.tools,p.who].join(' ')).join(' '):'';
+function copied(pk,st,f){const e=EX[pk].f;return (st.f||[]).filter(x=>x[3]>0&&x[0]!=='goal').map(x=>x[0]).concat(st.special==='stu'||st.special==='phases'?['']:[]).some(k=>isCopy(stepTxt(st,f,k),stepTxt(st,e,k)))}
+const cntOf=(pk,f)=>pk==='pk'?words(f.r1)+words(f.r2)+words(f.r3):words(f.sum);
+const LIM={pk:[200,300],cd:[150,200]};
+function stepIssues(pk,st,f){const o=[];const E=x=>!String(x||'').trim();
+ const req=(st.f||[]).filter(x=>!x[4]);const miss=req.filter(([k])=>E(f[k]));
+ if(miss.length)o.push(miss.length===1&&req.length===1?'لم تكتب إجابتك بعد.':'ناقص: '+miss.map(x=>x[1]||x[2]).join('، ')+'.');
+ const big=(st.f||[]).filter(x=>x[3]>0&&x[0]!=='goal'&&!x[4]);
+ if(st.min)big.forEach(([k,l])=>{const n=words(f[k]);if(n&&n<st.min)o.push(`${l?'«'+l+'»: ':''}إجابتك قصيرة. ${pk==='cd'?'أضف تفصيلاً يوضح قصدك.':'أضف تفصيلاً أو مثالاً من صفك.'}`)});
+ const main=(st.f&&st.f.length===1)?String(f[st.f[0][0]]||''):'';
+ if(main.trim())(st.ck||[]).forEach(c=>{
+  if(c==='ev'&&!RX.ev.test(main))o.push('لا يظهر دليل: أضف رقماً، أو عبارة قالها طالب، أو عملاً رأيته.');
+  if(c==='why'&&!RX.why.test(main))o.push('لماذا؟ أضف السبب، مثلاً: «لأن…».');
+  if(c==='past'&&RX.past.test(main))o.push('يبدو أن إجابتك مكتوبة كخطة درس. اكتب ما حدث فعلاً، بصيغة الماضي.')});
+ if(copied(pk,st,f))o.unshift(pk==='cd'?'إجابتك منقولة من المثال. اكتب ما يخص درسك أنت وزميلك.':'إجابتك منقولة من المثال. اكتب ما حدث في حصتك أنت.');
+ if(st.id==='what'&&pk==='cd'&&E(f.topic)&&!o.length)o.push('ناقص: موضوع الدرس.');
+ if(st.chips==='links'&&!(f.links||[]).length)o.push('اختر مفهوماً واحداً على الأقل من الحقيبة.');
+ if(st.chips==='us'&&!(f.us||[]).length)o.push('اختر الاستراتيجية التي حللتها.');
+ if(st.special==='stu'){const L=(f.stu||[]);const full=L.filter(s=>s.p&&!E(s.how)&&!E(s.sup)&&s.ch).length;if(full<3)o.push(`اكتملت بطاقة ${full} من 3 طلاب على الأقل. لكل طالب: النمط، وكيف شارك، وما يدعمه أو يعيقه، ونوع التحدي.`)}
+ if(st.special==='model'&&!f.model)o.unshift('اختر نموذجاً واحداً.');
+ if(st.special==='phases'){const L=(f.ph||[]).filter(p=>Object.values(p).some(x=>!E(x)));if(L.length<2)o.push('اكتب مرحلتين على الأقل.');
+  const bad=L.filter(p=>['m','what','how','tools','who'].some(k=>E(p[k]))).length;if(bad)o.push(`${bad===1?'مرحلة واحدة ناقصة':bad+' مراحل ناقصة'}: لكل مرحلة خمس خانات.`);
+  const s=L.reduce((a,p)=>a+(parseInt(lat(p.m))||0),0),t=parseInt(lat(f.time))||0;if(t&&s&&s!==t)o.push(`مجموع المراحل ${s} دقيقة، وزمن الحصة ${t}.`);
+  if(L.length>1&&!L.some(p=>/الثاني|المعلمان|كلا|زميل/.test(p.who||''))&&!(f.t2&&nm2(f.t2)&&L.some(p=>(p.who||'').includes(nm2(f.t2)))))o.push('لا يظهر دور المعلم الثاني في أي مرحلة.')}
+ if(st.special==='peers'&&!(f.pc1&&f.pc2))o.push('المطلوب التعليق على خطتين على الأقل.');
+ if(st.count){const n=cntOf(pk,f),[a,b]=LIM[pk];const last=st.id==='r3'||st.id==='sum';if(last&&n&&(n<a||n>b))o.push(`${pk==='pk'?'مجموع إجابات التأمل الثلاث':'الملخص'} ${n} كلمة، والمطلوب من ${a} إلى ${b}.`)}
+ return o}
+const lat=s=>String(s||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c));
+const nm2=t=>{const p=String(t||'').replace(/^أ\.?\s*/,'').split(/[\s،,]/)[0];return p&&p.length>2?p:''};
+const stepEmpty=(st,f)=>{const E=x=>!String(x||'').trim();if(st.special==='stu')return !(f.stu||[]).some(s=>!E(s.how));if(st.special==='phases')return !(f.ph||[]).some(p=>!E(p.what));if(st.special==='peers')return !f.pc1&&!f.pc2;if(st.special==='model')return !f.model;return (st.f||[]).filter(x=>x[0]!=='goal'&&x[0]!=='t1').every(([k])=>E(f[k]))};
+
+/* ======================================================================
+   رسم صفحات التقرير وملف PDF (يعمل على الجوال دون برنامج خارجي)
+   ====================================================================== */
+const FF='"IBM Plex Sans Arabic",Tahoma,Arial,sans-serif',FH='"Readex Pro","IBM Plex Sans Arabic",Tahoma,sans-serif';
+async function repFonts(){try{await Promise.race([Promise.all(['400','700'].map(w=>document.fonts.load(`${w} 24px "IBM Plex Sans Arabic"`,'أبجد 123')).concat([document.fonts.load('700 24px "Readex Pro"','أبجد')])),new Promise(r=>setTimeout(r,4000))])}catch(e){}}
+function Pager(land){
+ const W=land?1754:1240,H=land?1240:1754,M=land?70:92,K=1.5;const P=[];let c,x,y;
+ const page=()=>{c=document.createElement('canvas');c.width=W*K;c.height=H*K;x=c.getContext('2d');x.scale(K,K);x.fillStyle='#fff';x.fillRect(0,0,W,H);x.direction='rtl';x.textAlign='right';x.textBaseline='alphabetic';P.push(c);y=M};
+ page();const bottom=H-M-20;
+ const font=(sz,b,hd)=>`${b?700:400} ${sz}px ${hd?FH:FF}`;
+ const wrap=(t,f,w)=>{x.font=f;const out=[];for(const para of String(t||'').split('\n')){let l='';for(let wd of para.split(/\s+/).filter(Boolean)){
+   while(x.measureText(wd).width>w){let n=wd.length;while(n>1&&x.measureText(wd.slice(0,n)).width>w)n--;if(l){out.push(l);l=''}out.push(wd.slice(0,n));wd=wd.slice(n)}
+   const t2=l?l+' '+wd:wd;if(x.measureText(t2).width>w){out.push(l);l=wd}else l=t2}out.push(l)}while(out.length>1&&!out[out.length-1])out.pop();return out};
+ const line=(t,rx,by,f,col)=>{x.font=f;x.fillStyle=col||'#1b2435';x.fillText(t,rx,by)};
+ const need=h=>{if(y+h>bottom)page()};
+ const A={W,H,M,
+  gap(n){y+=n},
+  text(t,o={}){const sz=o.sz||24,lh=o.lh||Math.round(sz*1.65),f=font(sz,o.b,o.hd);const L=wrap(t,f,W-2*M-(o.in||0));L.forEach((l,i)=>{need(i===0&&o.keep?lh*(L.length+2):i===L.length-2?lh*2:lh);line(l,W-M-(o.in||0),y+sz*1.15,f,o.c);y+=lh});y+=o.after===undefined?6:o.after},
+  head(t){need(120);y+=14;x.fillStyle='#00818d';x.fillRect(W-M-6,y+5,6,28);const f=font(27,1,1);line(t,W-M-18,y+30,f,'#172951');y+=48},
+  table(cols,rows,o={}){ // cols: نسب العرض من اليمين، rows: صفوف من خلايا، والخلية قائمة مقاطع {s,b,c,sz}
+   const T=W-2*M,sum=cols.reduce((a,b)=>a+b,0),ws=cols.map(v=>v/sum*T),pad=12;
+   const prep=r=>r.cells.map((cell,i)=>{const w=r.span?T:ws[i];const segs=Array.isArray(cell)?cell:[{s:cell}];return segs.flatMap(g=>{const sz=g.sz||21;const f=font(sz,g.b||r.head);return wrap(g.s,f,w-2*pad).map(l=>({l,f,c:g.c,sz,lh:Math.round(sz*1.55)}))})});
+   const hd=o.head?{cells:o.head,head:1}:null;
+   const draw=(r,LL,h)=>{let rx=W-M;LL.forEach((L,i)=>{const w=r.span?T:ws[i];if(r.head||(r.lab&&i===0)||r.tint){x.fillStyle='#e6f3f4';x.fillRect(rx-w,y,w,h)}x.strokeStyle='#8fa0b5';x.lineWidth=1.2;x.strokeRect(rx-w,y,w,h);let ty=y+pad-3;L.forEach(q=>{line(q.l,rx-pad,ty+q.sz*1.12,q.f,q.c);ty+=q.lh});rx-=w});y+=h};
+   const hOf=L=>L.reduce((a,q)=>a+q.lh,0);
+   const row=r=>{let LL=prep(r);const minH=r.minH||0;for(;;){const h=Math.max(minH,...LL.map(L=>hOf(L)+2*pad-6));const room=bottom-y;
+     if(h<=room){draw(r,LL,h);return}
+     const full=bottom-M;if(h<=full*.45||room<150){page();if(hd&&!r.head)draw(hd,prep(hd),Math.max(...prep(hd).map(L=>hOf(L)+2*pad-6)));if(h<=bottom-y)continue;}
+     const av=bottom-y-2*pad;const a=[],b=[];LL.forEach(L=>{let s=0,i=0;while(i<L.length&&s+L[i].lh<=av){s+=L[i].lh;i++}a.push(L.slice(0,i));b.push(L.slice(i))});
+     draw(r,a,bottom-y);if(!b.some(L=>L.length))return;page();if(hd)draw(hd,prep(hd),Math.max(...prep(hd).map(L=>hOf(L)+2*pad-6)));LL=b;r=Object.assign({},r,{minH:0})}};
+   if(hd)row(hd);rows.forEach(row);y+=o.after===undefined?16:o.after},
+  async photos(L){const w=(W-2*M-24)/2,mh=430;for(let i=0;i<L.length;i+=2){const pr=[];for(const p of L.slice(i,i+2)){try{const im=await loadImg(p.src);const k=Math.min(w/im.naturalWidth,mh/im.naturalHeight);const f=font(20,0);pr.push({im,dw:im.naturalWidth*k,dh:im.naturalHeight*k,cap:wrap(p.cap||'',f,w),f})}catch(e){}}
+    if(!pr.length)continue;const ih=Math.max(...pr.map(p=>p.dh)),h=ih+Math.max(...pr.map(p=>p.cap.length*32))+24;need(h);pr.forEach((p,j)=>{const rx=W-M-j*(w+24);x.drawImage(p.im,rx-p.dw,y,p.dw,p.dh);x.strokeStyle='#c5cfdb';x.strokeRect(rx-p.dw,y,p.dw,p.dh);p.cap.forEach((l,n)=>line(l,rx,y+p.dh+26+n*32,p.f,'#4f5d78'))});y+=h}},
+  newPage(){page()},
+  done(ex){if(ex)P.forEach(cv=>{const g=cv.getContext('2d');g.save();g.direction='rtl';g.textAlign='center';g.fillStyle='rgba(217,87,60,.17)';g.font=font(land?92:88,1,1);
+    for(let r=0;r<(land?3:5);r++)for(let k=0;k<2;k++){g.save();g.translate(W*(k?.74:.26),H*(land?.24+r*.28:.16+r*.18)+(k?70:0));g.rotate(-.42);g.fillText('مثال فقط',0,0);g.restore()}
+    g.fillStyle='#d9573c';g.fillRect(0,0,W,48);g.fillStyle='#fff';g.font=font(24,1,1);g.fillText('مثال توضيحي للاستفادة منه، وليس مهمتك ولا يُقبل رفعه في نمو',W/2,33);g.restore()});
+   if(P.length>1)P.forEach((cv,i)=>{const g=cv.getContext('2d');g.font=font(18,0);g.fillStyle='#6b7890';g.textAlign='center';g.fillText(`صفحة ${i+1} من ${P.length}`,W/2,H-46);g.textAlign='right'});
+   const out=P.map(cv=>{const u=cv.toDataURL('image/jpeg',.88);const o={src:u,w:cv.width,h:cv.height};cv.width=cv.height=0;return o});return out}};
+ return A}
+const NW='(لم يُكتب)';const val=v=>String(v||'').trim()||NW;
+async function repPages(pk,f,name,photos,ex){await repFonts();const P=Pager(pk==='cd');const lab=(a,b)=>({lab:1,cells:[[{s:a,b:1,c:'#172951'}],val(b)]});
+ const sec=(t,b)=>{P.head(t);P.text(val(b),{after:8})};
+ const self=(t)=>{P.head(t);[['judge','كيف أقوّم مدى نجاحي في ضوء هدفي والأدلة المتاحة؟'],['worked','ما الذي نجح بصورة جيدة؟ ولماذا؟'],['not','ما الذي لم يحدث كما توقعت؟ ولماذا؟'],['learn','ماذا تعلمت عن معتقداتي وممارساتي التدريسية؟'],['next','ما خطواتي القادمة؟']].forEach(([k,q])=>{P.text(q,{b:1,c:'#00818d',after:0,keep:1});P.text(val(f[k]),{after:10})})};
+ if(pk!=='cd'){P.text('مهمة التأمل والتعلم',{sz:38,b:1,hd:1,c:'#172951',after:0});P.text(PACKS[pk].PACK.name,{sz:22,c:'#4f5d78',after:14})}
+ if(pk==='al'){
+  P.table([22,78],[lab('المعلم',name),lab('الصف والمادة',f.cls),lab('الدرس',f.lesson),lab('الموعد',f.date),lab('الأداة',f.tool),lab('هدفي الشخصي',f.goal)]);
+  sec('المواءمة مع هدفي وأهداف الحقيبة',f.why);sec('ماذا فعلت في الحصة',f.what);sec('الأدلة: ماذا رأيت وسمعت',f.evi);
+  if(photos&&photos.length)await P.photos(photos);
+  sec('إلى أي حد تحقق هدفي',f.judge);sec('ما الذي نجح؟ ولماذا؟',f.worked);sec('ما الذي لم يحدث كما توقعت؟ ولماذا؟',f.not);
+  sec('الربط بمفاهيم الحقيبة'+((f.links||[]).length?': '+f.links.join('، '):''),f.link);sec('ماذا تعلمت عن معتقداتي وممارساتي',f.learn);sec('خطوتي القادمة',f.next)}
+ if(pk==='pk'){
+  P.table([22,78],[lab('المعلم',name),lab('الصف والمادة',f.cls),lab('الموعد',f.date),lab('هدفي الشخصي',f.goal)]);
+  sec('المواءمة مع هدفي وأهداف الحقيبة',f.why);
+  P.head('خريطة التفاعل');const L=(f.stu||[]).map((s,i)=>[s,'أبجد'[i]]).filter(([s])=>s.p||s.how||s.sup);
+  P.table([17,34,34,15],(L.length?L:[[{},'أ']]).map(([s,k])=>({cells:[[{s:`الطالب (${k})`,b:1},{s:s.p||''}],val(s.how),val(s.sup),val(s.ch)]})),{head:['الطالب','كيف شارك؟','ما الذي دعم تفاعله أو أعاقه؟','نوع التحدي']});
+  P.head('تحليل الاستراتيجية'+((f.us||[]).length?': '+f.us.join('، '):''));P.table([28,72],[lab('من خدمت؟ وكيف؟',f.shelp),lab('من لم تخدم بالقدر نفسه؟ ولماذا؟',f.snot),lab('كيف أعدّلها؟',f.sadapt)]);
+  P.head('التأمل');[RQ2[0],RQ2[1],RQ2[2]].forEach((q,i)=>{P.text(q,{b:1,c:'#00818d',after:0,keep:1});P.text(val(f['r'+(i+1)]),{after:10})});
+  sec('الربط بمفاهيم الحقيبة'+((f.links||[]).length?': '+f.links.join('، '):''),f.link);self('التقويم الذاتي')}
+ if(pk==='cd'){
+  P.text('خطة الدرس',{sz:32,b:1,hd:1,c:'#172951',after:4});
+  P.table([13,37,13,37],[{cells:[[{s:'المعلمون:',b:1}],[f.t1,f.t2].filter(x=>String(x||'').trim()).join('\n')||NW,[{s:'المادة:',b:1}],val(f.subj)]},{cells:[[{s:'الصف:',b:1}],val(f.cls),[{s:'الزمن:',b:1}],String(f.time||'').trim()?lat(f.time).replace(/^(\d+)$/,'$1 دقيقة'):NW]}]);
+  const c1=(a,n,b)=>({span:1,cells:[[{s:a,b:1,c:'#172951'}].concat(n?[{s:n,sz:18,c:'#4f5d78'}]:[]).concat([{s:val(b)}])]});
+  P.table([1],[c1('موضوع الدرس','',f.topic),c1('ماذا؟ – المفاهيم الجديدة الرئيسية','(تحديد المفاهيم أو المهارات التي سيتعلمها الطلاب)',f.what),c1('لماذا؟ – أهداف الدرس','(توضيح مخرجات التعلم المتوقعة وأهميتها)',f.goals),
+   c1('كيف؟ – نموذج التدريس التشاركي','(توضيح نموذج التدريس المستخدم، وكيف سيتم توزيع الأدوار والمسؤوليات بين المعلمين)',`النموذج: ${val(f.model)}${String(f.why||'').trim()?'\nسبب الاختيار: '+f.why:''}\nالمعلم الأول: ${val(f.r1)}\nالمعلم الثاني: ${val(f.r2)}`)]);
+  const ph=(f.ph||[]).filter(p=>Object.values(p).some(v=>String(v||'').trim()));
+  P.table([11,23,17,19,30],(ph.length?ph:[{}]).map(p=>({cells:[p.m?lat(p.m).replace(/^(\d+)$/,'$1 د'):NW,val(p.what),val(p.how),val(p.tools),val(p.who)]})),{after:0,head:[[{s:'متى؟ – زمن الحصة وبنيتها (بالدقائق)',b:1,sz:19}],[{s:'ماذا؟ – وصف عمليات التدريس والتعلم',b:1,sz:19}],[{s:'كيف؟ – الأساليب المستخدمة',b:1,sz:19}],[{s:'ما الوسائل التعليمية والمواد',b:1,sz:19}],[{s:'ماذا ومتى: ماذا يفعل المعلمون؟ أين يتمركزون؟ وماذا يفعل الطلاب؟',b:1,sz:19}]]});
+  const c2=(a,b)=>({span:1,cells:[[{s:a,b:1,c:'#172951'},{s:String(b||'').trim()||'لا يوجد'}]]});
+  P.table([1],[c2('الملاحظات البناءة والتقويم:',String(f.assess||'').trim()||NW),c2('الواجب المنزلي:',f.hw),c2('ملاحظات أخرى:',f.notes)]);
+  if(['sum','judge','worked','not','learn','next'].some(k=>String(f[k]||'').trim())){P.newPage();P.text('ملحق: التأمل في التصميم',{sz:30,b:1,hd:1,c:'#172951',after:4});P.text('هدفي الشخصي: '+val(f.goal),{after:6});if(String(f.sum||'').trim())sec('ملخص الخطة',f.sum);self('التقويم الذاتي')}}
+ return P.done(ex)}
+/* ملف PDF: كل صفحة صورة عالية الوضوح، فتظهر العربية سليمة في أي جهاز */
+function pdfOf(pages,title){
+ const enc=new TextEncoder();const parts=[];let len=0;const off=[];const put=d=>{const b=typeof d==='string'?enc.encode(d):d;parts.push(b);len+=b.length};
+ const obj=(n,fn)=>{off[n]=len;put(`${n} 0 obj\n`);fn();put('\nendobj\n')};
+ const u16='FEFF'+[...title].flatMap(ch=>ch.length>1?[ch.charCodeAt(0),ch.charCodeAt(1)]:[ch.charCodeAt(0)]).map(c=>c.toString(16).toUpperCase().padStart(4,'0')).join('');
+ put('%PDF-1.4\n');put(new Uint8Array([37,226,227,207,211,10]));const n=pages.length;
+ obj(1,()=>put('<</Type/Catalog/Pages 2 0 R/Lang(ar-SA)/ViewerPreferences<</Direction/R2L/DisplayDocTitle true>>>>'));
+ obj(2,()=>put(`<</Type/Pages/Count ${n}/Kids[${pages.map((_,i)=>`${4+i*3} 0 R`).join(' ')}]>>`));
+ obj(3,()=>put(`<</Title<${u16}>>>`));
+ pages.forEach((p,i)=>{const w=p.w>p.h?841.89:595.28,H=p.w>p.h?595.28:841.89;const a=4+i*3;const s=`q ${w} 0 0 ${H} 0 0 cm /I Do Q`;
+  obj(a,()=>put(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${w} ${H}]/Resources<</XObject<</I ${a+2} 0 R>>>>/Contents ${a+1} 0 R>>`));
+  obj(a+1,()=>put(`<</Length ${s.length}>>stream\n${s}\nendstream`));
+  const bin=atob(p.src.split(',')[1]);const b=new Uint8Array(bin.length);for(let k=0;k<b.length;k++)b[k]=bin.charCodeAt(k);
+  obj(a+2,()=>{put(`<</Type/XObject/Subtype/Image/Width ${p.w}/Height ${p.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${b.length}>>stream\n`);put(b);put('\nendstream')})});
+ const xr=len,N=4+n*3;put(`xref\n0 ${N}\n0000000000 65535 f \n`);for(let i=1;i<N;i++)put(String(off[i]).padStart(10,'0')+' 00000 n \n');put(`trailer\n<</Size ${N}/Root 1 0 R/Info 3 0 R>>\nstartxref\n${xr}\n%%EOF`);
+ return new Blob(parts,{type:'application/pdf'})}
+const repFile=(pk,name)=>`${pk==='cd'?'خطة-الدرس':'مهمة-التأمل'}-${PACKS[pk].PACK.short}-${name}`.replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'')+'.pdf';
+
+/* ======================================================================
+   مساعد كتابة التقرير: الواجهة
+   ====================================================================== */
+const STATUS_L={al:['لم يبدأ','فهم المهمة','طبّق','سلّم'],pk:['لم يبدأ','فهم المهمة','لاحظ طلابه','سلّم'],cd:['لم يبدأ','بدأ خطته','صمّم خطته','سلّم']};
+const stLabel=(pk,s)=>STATUS_L[pk][Math.max(0,['لم يخطط','خطط','طبّق','سلّم'].indexOf(s))];
+const thePaper=()=>PK==='cd'?'خطتي':'تقريري';
+/* ---- في القاعة: افهم المهمة وابدأ ---- */
+const exBtn=()=>`<button class="btn" style="width:100%" data-rpex>${S.rview.ex===PK?'إخفاء المثال':PK==='cd'?'شاهد مثالاً لخطة مكتملة':'شاهد مثالاً لتقرير مكتمل'}</button><div id="rpex" class="pgs" ${S.rview.ex===PK?'':'hidden'}></div>`;
+const bringBox=()=>`<div class="card"><b>${PK==='cd'?'جهّز هذه الأشياء مع زميلك':'ارجع من حصتك بهذه الأشياء'}</b><ul class="ticks">${REP[PK].bring.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+function aRepStart(a){
+ const t=S.d.task,C=REP[PK];
+ const say={al:'طبّق الأداة التي صممتها اليوم في حصة واحدة من جدولك، ولاحظ كيف تفاعل طلابك معها. ثم عد إلى هنا، ونساعدك في كتابة تقرير من صفحة إلى صفحتين.',pk:'في حصة عادية، لاحظ 3 أو 4 طلاب بأنماط تفاعل مختلفة، وحلل استراتيجية تستخدمها أصلاً: من تخدم؟ ومن لا تخدم؟ ثم عد إلى هنا، ونساعدك في كتابة تقريرك.',cd:'صمّم مع زميلك درساً واحداً بأحد نماذج التدريس التشاركي الستة. ونساعدك هنا في كتابة الخطة على النموذج المعتمد.'}[PK];
+ let part='';
+ if(PK!=='cd')part=`<div class="sec-h"><span class="num">2</span><h3>ابدأ تقريرك الآن</h3></div><div class="card white stack">
+ <div><span class="muted">هدفي</span><p>${h(S.d.goal.text||'لم تصغ هدفك بعد. يمكنك كتابته لاحقاً في التقرير.')}</p></div>
+ <div class="split"><div><label for="tcl">الصف والمادة</label><input type="text" id="tcl" data-bind="task.cls" placeholder="${PK==='al'?'مثال: الخامس، لغة عربية':'مثال: الأول المتوسط، رياضيات'}" value="${h(t.cls)}"></div><div><label for="tdt">موعد الحصة</label><input type="text" id="tdt" data-bind="task.date" placeholder="مثال: الثلاثاء، الحصة الثالثة" value="${h(t.date)}"></div></div>
+ ${PK==='pk'?`<div><span class="muted">الطلاب الذين سألاحظهم (برموز فقط)</span>${t.stu.map((s,i)=>`<div class="card" style="margin-top:8px;padding:10px"><b>الطالب (${s.k})</b><div class="q" style="margin-top:6px">${PATS.map(p=>`<button class="btn sm ${s.p===p?'on':''}" data-tstu="${i}:${p}">${p}</button>`).join('')}</div></div>`).join('')}
+ <div class="row" style="margin-top:8px">${t.stu.length<4?'<button class="btn sm" data-tstuadd>+ طالب رابع</button>':'<button class="btn sm" data-tstudel>حذف الطالب الرابع</button>'}</div></div>
+ <div><span class="muted">استراتيجية أستخدمها عادة وسأحللها</span><div class="q" style="margin-top:6px">${USTRAT.map(x=>`<button class="btn sm ${t.us.includes(x)?'on':''}" data-tus="${h(x)}">${x}</button>`).join('')}</div></div>`:''}</div>
+ <div class="sec-h"><span class="num">3</span><h3>قبل أن تغادر</h3></div>${bringBox()}
+ ${t.ready?`<div class="card" style="margin-top:14px"><span class="chip ok">فهمت المهمة وبدأت تقريرك ✓</span><p class="muted">بعد حصتك افتح «مهمتي» وأكمل التقرير.</p><button class="btn pri" style="width:100%" data-tv="home">العودة إلى الجلسة</button></div>`:`<button class="btn pri" style="width:100%;margin-top:14px" ${PK==='pk'?'data-pready':'data-tready'}>فهمت المهمة ✓</button><p class="muted" style="text-align:center">يمكنك تعديل الصف والموعد لاحقاً.</p>`}`;
+ else part=`<div class="sec-h"><span class="num">2</span><h3>قبل أن تبدأ</h3></div>${bringBox()}<button class="btn pri" style="width:100%;margin-top:14px" data-tv="mytask">ابدأ خطتي مع المساعد ←</button>`;
+ return `<div class="reflect"><p>${say}</p></div><div class="must">${C.must}</div>
+ <div class="sec-h"><span class="num">1</span><h3>${PK==='cd'?'كيف تبدو الخطة المكتملة؟':'كيف يبدو التقرير المكتمل؟'}</h3></div>${exBtn()}${part}`;
+}
+/* ---- مهمتي ---- */
+function repHead(sub){
+ const r=REPR(),L=REP[PK].steps,f=repAll(PK);const ok=L.filter(s=>!stepIssues(PK,s,f).length).length;
+ return `<div class="band">${RIP}<div class="wrap"><div class="hero" style="padding-top:22px"><p class="soft" style="margin:0">${h(PACK.short)}</p><h1>${PK==='cd'?'مساعد خطة الدرس':'مساعد كتابة التقرير'}</h1><p>${sub}</p>
+ ${r.did==='yes'||PK==='cd'?`<div class="row sp soft" style="font-size:14px;margin-top:10px"><span>اكتمل ${ok} من ${L.length}</span>${S.d.task.status==='سلّم'?'<span class="chip ok">سلّمت المهمة ✓</span>':''}</div><div class="bar" style="background:rgba(255,255,255,.2);margin-top:6px;height:8px"><span id="rbar" style="width:${ok/L.length*100}%;background:#5cc6cc"></span></div>`:''}</div></div></div>`}
+function myRep(){
+ const r=REPR(),C=REP[PK];if(PK==='al')photosLoad();
+ if(PK!=='cd'&&r.did!=='yes')return repHead('سؤال واحد قبل أن نبدأ.')+`<div class="wrap"><div class="must" style="margin-top:16px">${C.must}</div>
+ <div class="card white" style="margin-top:14px"><h3>هل نفذت المهمة في صفك؟</h3><div class="row" style="margin-top:12px"><button class="btn pri" data-rpdid="yes">نعم، ابدأ الكتابة</button><button class="btn ${r.did==='no'?'on':''}" data-rpdid="no">ليس بعد</button></div></div>
+ ${r.did==='no'?`<div class="card" style="margin-top:14px"><b>لا بأس. هذا ما تفعله في حصتك:</b><ol style="margin:8px 0;padding-inline-start:22px">${C.prep.map(x=>`<li>${x}</li>`).join('')}</ol></div><div style="margin-top:14px">${bringBox()}</div>
+ <div class="card" style="margin-top:14px"><label for="rq">ملاحظات سريعة أثناء الحصة</label><textarea id="rq" data-rpq placeholder="كلمات قليلة تكفي. ستجدها أمامك عند كتابة التقرير.">${h(r.quick)}</textarea><p class="muted" id="rsave">${repSaveMsg()}</p></div>`:''}
+ <div style="margin-top:14px">${exBtn()}</div></div>`;
+ if(S.rview.fin)return repFinal();
+ const L=C.steps,i=Math.min(r.step||0,L.length-1),st=L[i],f=repAll(PK);
+ return repHead(PK==='cd'?'خطوات قصيرة، وفي النهاية تنزّل الخطة على النموذج المعتمد.':'سؤال واحد في كل خطوة، وفي النهاية تنزّل التقرير بصيغة PDF.')+`<div class="wrap" id="rwiz">
+ <div class="must" style="margin-top:14px">${C.must}</div>
+ <div class="rnav" role="tablist" aria-label="خطوات التقرير">${L.map((s,j)=>{const e=stepEmpty(s,f),n=stepIssues(PK,s,f).length;return `<button class="${j===i?'cur':''} ${e?'':n?'wn':'ok'}" data-rpgo="${j}" aria-label="${h(s.t)}${e?'':n?'، تحتاج مراجعة':'، مكتملة'}" title="${h(s.t)}">${!e&&!n?'✓':j+1}</button>`}).join('')}<button data-rpfin aria-label="المراجعة والتنزيل" title="المراجعة والتنزيل" class="fin">مراجعة وتنزيل</button></div>
+ <div class="card white"><span class="chip">${i+1} · ${h(st.t)}</span><h3 style="margin-top:10px;line-height:1.5">${st.q}</h3>${st.hint?`<p class="muted">${st.hint}</p>`:''}
+ ${st.id==='evi'&&r.quick.trim()?`<div class="ex" style="margin:10px 0"><small class="muted">ملاحظاتك السريعة من الحصة</small><br>${h(r.quick)}<br><button class="btn sm" style="margin-top:6px" data-rpquick>أضفها إلى الإجابة</button></div>`:''}
+ <div class="stack" style="margin-top:10px">${stepBody(st,f)}</div>
+ ${st.count?`<p class="cnt" id="rcnt">${cntTxt(f)}</p>`:''}
+ <div id="ralert">${alertHtml(st,f)}</div>
+ ${st.special==='peers'?peersEx(st):`<details style="margin-top:12px" data-keep><summary class="muted" style="cursor:pointer">مثال ضعيف ومثال قوي</summary><div class="stack" style="margin-top:8px"><div class="ex bad"><small class="muted">ضعيف</small><br>${h(st.bad)}<br><small class="muted">${h(st.bw)}</small></div><div class="ex good"><small class="muted">قوي (مثال لمعلم آخر)</small>${goodHtml(st)}</div><p class="muted">المثال للفهم فقط. اكتب ما حدث معك أنت.</p></div></details>`}
+ <div class="row sp" style="margin-top:16px">${i?'<button class="btn" data-rpstep="-1">السابق</button>':'<span></span>'}<button class="btn pri" data-rpstep="1">${i===L.length-1?'المراجعة والتنزيل':'التالي'}</button></div></div>
+ <p class="muted" id="rsave" style="text-align:center">${repSaveMsg()}</p><p class="muted" style="text-align:center">لا يظهر نصك في لوحة المدرب إلا إذا شاركته.</p>
+ ${PK==='cd'?'':`<button class="btn sm" style="margin:6px auto;display:flex" data-rpdid="no">لم أنفذ المهمة بعد</button>`}</div>`;
+}
+const inp=(k,l,ph,rows,v,id)=>`<div>${l?`<label for="${id}">${l}</label>`:''}${rows?`<textarea id="${id}" ${l?'':'aria-label="إجابتك"'} rows="${rows}" data-rp="${k}" placeholder="${h(ph)}">${h(v)}</textarea>`:`<input type="text" id="${id}" data-rp="${k}" placeholder="${h(ph)}" value="${h(v)}">`}</div>`;
+function stepBody(st,f){let o='';
+ if(st.special==='model')o+=`<div class="opts">${CMODELS.map(([m,d])=>`<button class="opt ${f.model===m?'on':''}" data-rpset="model:${h(m)}"><span class="box">${f.model===m?'✓':''}</span><span><b>${m}</b><br><small class="muted">${d}</small></span></button>`).join('')}</div>`;
+ if(st.chips){const src=st.chips==='us'?USTRAT:LINKS[PK];const cur=f[st.chips]||[];o+=`<div><span class="muted">${st.chips==='us'?'الاستراتيجية (واحدة أو اثنتان)':'اختر مفهوماً أو أكثر'}</span><div class="q" style="margin-top:6px">${src.map(x=>`<button class="btn sm ${cur.includes(x)?'on':''}" data-rpchip="${st.chips}:${h(x)}">${x}</button>`).join('')}</div></div>`}
+ if(st.special==='stu')o+=f.stu.map((s,i)=>`<div class="card"><div class="row sp"><b>الطالب (${'أبجد'[i]})</b>${i===3?'<button class="btn sm" data-rpstudel>حذف</button>':''}</div>
+  <div style="margin-top:8px"><span class="muted">نمط تفاعله</span><div class="q" style="margin-top:4px">${PATS.map(p=>`<button class="btn sm ${s.p===p?'on':''}" data-rpset="stu.${i}.p:${p}">${p}</button>`).join('')}</div></div>
+  <div class="stack" style="margin-top:10px">${inp(`stu.${i}.how`,'كيف شارك؟','رفع يده… أجاب… انتظر…',2,s.how,'sh'+i)}${inp(`stu.${i}.sup`,'ما الذي دعم تفاعله أو أعاقه؟','يدعمه… ويعيقه…',2,s.sup,'ss'+i)}</div>
+  <div style="margin-top:10px"><span class="muted">نوع التحدي</span><div class="q" style="margin-top:4px">${CHTYPE.map(c=>`<button class="btn sm ${s.ch===c?'on':''}" data-rpset="stu.${i}.ch:${c}">${c}</button>`).join('')}</div></div></div>`).join('')+(f.stu.length<4?'<button class="btn sm" data-rpstuadd>+ طالب رابع</button>':'');
+ if(st.special==='phases')o+=f.ph.map((p,i)=>`<div class="card"><div class="row sp"><b>المرحلة ${i+1}</b>${f.ph.length>2?`<button class="btn sm" data-rpphdel="${i}">حذف</button>`:''}</div><div class="stack" style="margin-top:8px">${inp(`ph.${i}.m`,'متى؟ الزمن بالدقائق','مثال: 10',0,p.m,'pm'+i)}${inp(`ph.${i}.what`,'ماذا؟ وصف التدريس والتعلم','ماذا يحدث في هذه المرحلة؟',2,p.what,'pw'+i)}
+  <div><label for="ph${i}">كيف؟ الأسلوب</label><div class="q" style="margin-bottom:6px">${CHOW.map(c=>`<button class="btn sm ${(p.how||'').includes(c)?'on':''}" data-rphow="${i}:${c}">${c}</button>`).join('')}</div><input type="text" id="ph${i}" data-rp="ph.${i}.how" value="${h(p.how)}" placeholder="اختر أو اكتب"></div>
+  ${inp(`ph.${i}.tools`,'الوسائل والمواد','السبورة، أوراق عمل…',0,p.tools,'pt'+i)}${inp(`ph.${i}.who`,'من يفعل ماذا؟ وأين؟','المعلم الأول… المعلم الثاني… الطلاب…',3,p.who,'po'+i)}</div></div>`).join('')+(f.ph.length<8?'<button class="btn" data-rpphadd>+ أضف مرحلة</button>':'');
+ if(st.special==='peers')o+=`<p>انشر ملخصك في منتدى نمو أولاً، ثم علّق على خطتي زميلين. التعليق المفيد فيه ثلاثة أشياء: فكرة أعجبتك بعينها، وسؤال عن دور أحد المعلمين، واقتراح واحد للتطوير.</p>${nomuBtn('افتح نمو ↗','')}<div class="opts">${[['pc1','علّقت على خطة الزميل الأول'],['pc2','علّقت على خطة الزميل الثاني']].map(([k,l])=>`<button class="opt ${f[k]?'on':''}" data-rptog="${k}"><span class="box">${f[k]?'✓':''}</span><span>${l}</span></button>`).join('')}</div>`;
+ o+=(st.f||[]).map(([k,l,ph,rows],i)=>inp(k,l,ph,rows,f[k],'rf-'+k)).join('');
+ if(st.photos){const P=S.photos[PK]||[];o+=`<div class="card"><b>صور أعمال الطلاب (اختياري، حتى 4)</b><p class="muted">أعمال الطلاب فقط، دون وجوه أو أسماء. الصور تبقى على هذا الجهاز وتدخل ملف PDF مباشرة.</p>${P.length?`<div class="phs">${P.map((p,i)=>`<div><img src="${p.src}" alt="صورة ${i+1}"><input type="text" data-rpcap="${i}" value="${h(p.cap)}" placeholder="وصف قصير" aria-label="وصف الصورة ${i+1}"><button class="btn sm" data-rpphotodel="${i}">حذف</button></div>`).join('')}</div>`:''}${P.length<4?`<label class="btn" style="margin-top:8px">+ أضف صورة<input type="file" accept="image/*" multiple data-rpfile style="position:absolute;opacity:0;width:1px;height:1px"></label>`:''}</div>`}
+ return o}
+const cntTxt=f=>{const n=cntOf(PK,f),[a,b]=LIM[PK];return `${PK==='pk'?'مجموع التأمل حتى الآن':'عدد الكلمات'}: <b>${n}</b> كلمة (المطلوب من ${a} إلى ${b})`};
+const alertHtml=(st,f)=>{if(stepEmpty(st,f))return '';const L=stepIssues(PK,st,f);return L.length?`<div class="tip"><b>لتقوية إجابتك</b>${L.map(x=>`<p>${h(x)}</p>`).join('')}</div>`:'<p class="okline">✓ هذه الخطوة مكتملة</p>'};
+function goodHtml(st){const e=EX[PK].f;const T=x=>`<p>${h(x)}</p>`;
+ if(st.special==='stu')return T(`الطالب (ب)، ${e.stu[1].p}: ${e.stu[1].how} ${e.stu[1].sup}`);
+ if(st.special==='phases')return T(`${e.ph[1].m} دقيقة: ${e.ph[1].what}. الأسلوب: ${e.ph[1].how}. ${e.ph[1].who}`);
+ let o=st.special==='model'?T(e.model):'';if(st.chips)o+=T((e[st.chips]||[]).join('، '));
+ return o+(st.f||[]).filter(x=>String(e[x[0]]||'').trim()).map(x=>x[1]?`<p><small class="muted">${x[1]}</small><br>${h(e[x[0]])}</p>`:e[x[0]].split('\n').map(T).join('')).join('')}
+const peersEx=st=>`<details style="margin-top:12px"><summary class="muted" style="cursor:pointer">مثال ضعيف ومثال قوي</summary><div class="stack" style="margin-top:8px"><div class="ex bad"><small class="muted">ضعيف</small><br>${st.bad}<br><small class="muted">${st.bw}</small></div><div class="ex good"><small class="muted">قوي</small><p>أعجبني أن بطاقة الخروج يفرزها المعلمان معاً. من يتابع المجموعة في المحطة المستقلة؟ أقترح أن يبدأ زميلك بها أول دقيقتين من كل تنقل، ثم يعود إلى محطته.</p></div></div></details>`;
+/* ---- المراجعة والتنزيل ---- */
+const COPYQ=[['judge','النجاح في ضوء الأهداف والأدلة'],['worked','ما نجح ولماذا'],['not','ما لم يحدث كما توقعت'],['learn','ما تعلمته عن معتقداتي وممارساتي'],['next','الخطوات القادمة']];
+function repFinal(){
+ const r=REPR(),L=REP[PK].steps,f=repAll(PK);const gaps=L.map((s,i)=>[s,i,stepIssues(PK,s,f)]).filter(x=>x[2].length);const V=S.rview;
+ if(!V.pages&&!V.busy)setTimeout(repPreview,0);
+ return repHead('راجع، ثم نزّل الملف وارفعه في نمو.')+`<div class="wrap"><button class="back" data-rpback>→ العودة إلى الخطوات</button>
+ <div class="sec-h"><span class="num">1</span><h3>المراجعة</h3></div>${gaps.length?`<div class="card stack"><p>${gaps.length===1?'خطوة واحدة تحتاج':gaps.length===2?'خطوتان تحتاجان':gaps.length+(gaps.length<11?' خطوات تحتاج':' خطوة تحتاج')} إلى مراجعة. يمكنك التنزيل الآن، لكن إكمالها يقوّي ${thePaper()==='خطتي'?'خطتك':'تقريرك'}.</p>${gaps.map(([s,i,x])=>`<button class="gap" data-rpgo="${i}"><span><b>${h(s.t)}</b><small>${h(x[0])}</small></span><span aria-hidden="true">←</span></button>`).join('')}</div>`:'<div class="card" style="border-color:var(--ok)"><b>كل الخطوات مكتملة ✓</b><p class="muted">اقرأ المعاينة قراءة أخيرة قبل التنزيل. المنصة تكشف النقص، والحكم على عمق التأمل لك.</p></div>'}
+ <div class="sec-h"><span class="num">2</span><h3>المعاينة</h3></div><div class="pgs" id="rpprev">${pagesHtml()}</div>
+ <div class="sec-h"><span class="num">3</span><h3>التنزيل والرفع</h3></div><div class="card stack"><button class="btn pri" style="width:100%" data-rpdl ${V.blob?'':'disabled'}>نزّل ${PK==='cd'?'الخطة':'التقرير'} (PDF)</button>
+ ${navigator.canShare?`<button class="btn" style="width:100%" data-rpshare ${V.blob?'':'disabled'}>لم يُنزَّل الملف؟ احفظه أو أرسله من هنا</button>`:''}
+ ${nomuBtn('افتح نمو لرفع الملف ↗','')}
+ ${S.d.task.status==='سلّم'?'<span class="chip ok">مبروك، أنجزت مهمتك ✓</span>':`<button class="btn sec" style="width:100%" data-rpsent>رفعت الملف في نمو ✓</button>`}</div>
+ <div class="sec-h"><span class="num">4</span><h3>انسخ إجاباتك إلى نمو</h3></div><div class="card"><p class="muted">${PK==='cd'?'الملخص يُنشر في منتدى النقاش، وأسئلة التقويم الذاتي تُجاب داخل نمو.':'أسئلة التقويم الذاتي تُجاب داخل نمو أيضاً. انسخ كل إجابة والصقها في مكانها.'}</p><div class="stack" style="gap:8px">${(PK==='cd'?[['sum','ملخص المنتدى']]:[]).concat(COPYQ).map(([k,l])=>`<div class="row sp cp"><span>${l}</span><button class="btn sm" data-rpcopy="${k}" ${String(f[k]||'').trim()?'':'disabled'}>نسخ</button></div>`).join('')}</div></div>
+ <div class="card" style="margin-top:14px"><button class="opt ${r.shared?'on':''}" data-rpsh><span class="box">${r.shared?'✓':''}</span><span><b>أشارك نسخة مع المدرب</b><br><small class="muted">اختياري. تظهر له نصوصك دون الصور، ويمكنك إلغاء المشاركة متى شئت.</small></span></button></div></div>`;
+}
+const pagesHtml=()=>{const V=S.rview;if(!V.pages)return '<p class="muted">جارٍ تجهيز المعاينة…</p>';const n=V.pages.length;return `${PK==='al'&&n>2&&!(S.photos.al||[]).length?`<p class="tip">تقريرك ${n} صفحات، والمطلوب من صفحة إلى صفحتين. اختصر أطول إجاباتك.</p>`:`<p class="muted">${n===1?'صفحة واحدة':n===2?'صفحتان':n+' صفحات'}. اضغط على الصفحة لتكبيرها.</p>`}${V.pages.map((p,i)=>`<img src="${p.src}" alt="صفحة ${i+1} من ${thePaper()}">`).join('')}`};
+async function repPreview(){const V=S.rview;if(V.busy)return;V.busy=true;const pk=PK;try{if(pk==='al'&&!S.photos.al)await photosLoad();const pages=await repPages(pk,repAll(pk),S.me.name,S.photos[pk]||[]);const blob=pdfOf(pages,repFile(pk,S.me.name).replace('.pdf','').replace(/-/g,' '));if(pk===PK){V.pages=pages;V.blob=blob}}catch(e){toast('تعذّر تجهيز المعاينة، حاول مرة أخرى')}V.busy=false;
+ const el=document.getElementById('rpprev');if(el&&V.pages){el.innerHTML=pagesHtml();document.querySelectorAll('[data-rpdl],[data-rpshare]').forEach(b=>b.disabled=false)}}
+async function exShow(){const el=document.getElementById('rpex');if(!el)return;el.innerHTML='<p class="muted">جارٍ تجهيز المثال…</p>';const pk=PK;const C=S.rview.exPg||(S.rview.exPg={});const pg=C[pk]||(C[pk]=await repPages(pk,EX[pk].f,EX[pk].name,[],true));if(el.isConnected)el.innerHTML='<div class="must" style="margin-top:0">هذا مثال لمعلم آخر، تستفيد من طريقته. '+(pk==='cd'?'خطتك تكتبها أنت وزميلك':'تقريرك تكتبه أنت عن حصتك')+' في «مهمتي»، ولا يُرفع المثال في نمو.</div><p class="muted">اضغط على الصفحة لتكبيرها.</p>'+pg.map((p,i)=>`<img src="${p.src}" alt="صفحة ${i+1} من المثال">`).join('')}
+/* ---- التفاعل ---- */
+function repLive(){const st=REP[PK].steps[Math.min(REPR().step||0,REP[PK].steps.length-1)],f=repAll(PK);const a=document.getElementById('ralert');if(a)a.innerHTML=alertHtml(st,f);const c=document.getElementById('rcnt');if(c)c.innerHTML=cntTxt(f)}
+app.addEventListener('click',e=>{const i=e.target;if(i.tagName==='IMG'&&i.closest('.pgs'))i.classList.toggle('zoom')});
+let repLT=null;
+function repInput(el){const D=el.dataset;
+ if(D.rpq!==undefined){REPR().quick=el.value;repTouch();return true}
+ if(D.rpcap!==undefined){S.photos[PK][+D.rpcap].cap=el.value;photosSave();return true}
+ if(D.rp){setRep(D.rp,el.value);clearTimeout(repLT);repLT=setTimeout(repLive,500);return true}
+ return D.rpfile!==undefined}
+app.addEventListener('change',async e=>{const el=e.target;if(el.dataset.rpfile===undefined)return;const L=S.photos[PK]||(S.photos[PK]=[]);const fs=[...el.files].slice(0,4-L.length);for(const fl of fs){try{L.push({src:await shrink(fl),cap:''})}catch(x){toast('تعذّرت قراءة الصورة. جرّب صورة بصيغة JPG')}}photosSave();stay()});
+const stay=()=>{const y=window.scrollY;const o=[...document.querySelectorAll('details')].map(d=>d.open);R();document.querySelectorAll('details').forEach((d,i)=>{if(o[i])d.open=true});window.scrollTo(0,y)};
+async function repClick(el,d){
+ const r=()=>REPR();const top=()=>{R();window.scrollTo(0,0)};
+ if(d.rpdid){r().did=d.rpdid;repTouch();const t=S.d.task;if(d.rpdid==='yes'&&(t.status==='لم يخطط'||t.status==='خطط')){t.status='طبّق';save()}else if(d.rpdid==='no'&&t.status==='طبّق'){t.status=t.ready?'خطط':'لم يخطط';save()}top();return}
+ if(d.rpgo!==undefined){r().step=+d.rpgo;S.rview.fin=false;repSaveStep();return top()}
+ if(d.rpstep){const n=(r().step||0)+ +d.rpstep;if(n>=REP[PK].steps.length)S.rview.fin=true;else r().step=Math.max(0,n);repSaveStep();return top()}
+ if(d.rpfin!==undefined){S.rview.fin=true;return top()}
+ if(d.rpback!==undefined){S.rview.fin=false;return top()}
+ if(d.rpset){const p=d.rpset.indexOf(':');setRep(d.rpset.slice(0,p),d.rpset.slice(p+1));return stay()}
+ if(d.rptog){setRep(d.rptog,!rv(d.rptog));return stay()}
+ if(d.rpchip){const p=d.rpchip.indexOf(':'),k=d.rpchip.slice(0,p),v=d.rpchip.slice(p+1);const L=rv(k).slice();const i=L.indexOf(v);if(i>=0)L.splice(i,1);else if(k==='us'&&L.length>1){toast('واحدة أو اثنتان تكفي');return}else L.push(v);setRep(k,L);return stay()}
+ if(d.rpstuadd!==undefined){setRep('stu',rv('stu').concat({p:'',how:'',sup:'',ch:''}));return stay()}
+ if(d.rpstudel!==undefined){setRep('stu',rv('stu').slice(0,3));return stay()}
+ if(d.rpphadd!==undefined){setRep('ph',rv('ph').concat({m:'',what:'',how:'',tools:'',who:''}));return stay()}
+ if(d.rpphdel){setRep('ph',rv('ph').filter((_,i)=>i!==+d.rpphdel));return stay()}
+ if(d.rphow){const[i,c]=[d.rphow.split(':')[0],d.rphow.split(':')[1]];const cur=(rv('ph')[i].how||'').split('، ').map(x=>x.trim()).filter(Boolean);const j=cur.indexOf(c);if(j>=0)cur.splice(j,1);else cur.push(c);setRep(`ph.${i}.how`,cur.join('، '));return stay()}
+ if(d.rpquick!==undefined){const v=rv('evi');if(!v.includes(r().quick.trim()))setRep('evi',(v.trim()?v.trim()+'\n':'')+r().quick.trim());return stay()}
+ if(d.rpphotodel){S.photos[PK].splice(+d.rpphotodel,1);photosSave();return stay()}
+ if(d.rpex!==undefined){S.rview.ex=S.rview.ex===PK?null:PK;stay();return}
+ if(d.rpcopy){try{await navigator.clipboard.writeText(rv(d.rpcopy));toast('نُسخ، الصقه في نمو')}catch(e){toast('تعذّر النسخ التلقائي، انسخه يدوياً')}return}
+ if(d.rpdl!==undefined){const b=S.rview.blob;if(!b)return;const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=repFile(PK,S.me.name);document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},60000);repGot();toast('نُزّل الملف. تجده في «التنزيلات» أو «الملفات»');return}
+ if(d.rpshare!==undefined){const b=S.rview.blob;if(!b)return;const fl=new File([b],repFile(PK,S.me.name),{type:'application/pdf'});if(!navigator.canShare({files:[fl]})){toast('جهازك لا يدعم هذه الطريقة، استخدم زر التنزيل');return}try{await navigator.share({files:[fl]});repGot()}catch(e){}return}
+ if(d.rpsent!==undefined){S.d.task.status='سلّم';if(PK==='cd')S.d.done.ctask=true;save();toast('أحسنت، أنجزت المهمة ⭐ +3');return stay()}
+ if(d.rpsh!==undefined){const x=r();x.shared=!x.shared;if(!x.status)x.status='writing';const keep=[S.rview.pages,S.rview.blob];repSave();[S.rview.pages,S.rview.blob]=keep;toast(x.shared?'سيظهر تقريرك للمدرب':'أُلغيت المشاركة');return stay()}
+}
+function repSaveStep(){const V=S.rview,k=[V.pages,V.blob];if(REPR().status)repSave();[V.pages,V.blob]=k}
+function repGot(){const V=S.rview,k=[V.pages,V.blob];REPR().status='downloaded';repSave();[V.pages,V.blob]=k;const t=S.d.task;if(PK==='cd'){S.d.done.ctask=true;if(t.status!=='سلّم')t.status='طبّق';save()}}
+/* ---- لوحة المدرب ---- */
+async function loadReps(){try{S.tr.reps=await rpc('tr_reps',{p_key:S.tr.key,p_cohort:S.tr.cohort,p_pack:PK})||[]}catch(e){S.tr.reps=null}}
+async function trRepOpen(code){if(S.tr.repOpen===code){S.tr.repOpen=null;return R()}S.tr.repOpen=code;S.tr.repPg=null;R();const pk=PK;try{const d=await rpc('tr_rep',{p_key:S.tr.key,p_code:code,p_pack:pk});if(!d){S.tr.repPg='none'}else{S.tr.repPg=(await repPages(pk,d.data,d.name,[])).map(p=>p.src)}}catch(e){S.tr.repPg='none'}if(S.tr.repOpen===code&&S.tr.tab==='tasks')R()}
+const REPST={writing:['يكتب',''],downloaded:['نزّل الملف','ok']};
+
 /* ===== السجل ===== */
-Object.assign(ACT_R,{pnomu:aPNomu,mirror:aMirror,opening:aOpening,needs:aNeeds,imap:aImap,pstrat:aPStrat,plan:aPlan,pgoal:aGoal,ptask:aPTask});
+Object.assign(ACT_R,{pnomu:aPNomu,mirror:aMirror,opening:aOpening,needs:aNeeds,imap:aImap,pstrat:aPStrat,plan:aPlan,pgoal:aGoal,ptask:aRepStart,ctask:aRepStart});
 const PACKS={
- al:{PACK,ACTS,CONCEPTS,CHALL,EVID,STORY,FAC,TQ,SHORT,BADGES,blank:blankAL},
- pk:{PACK:PK2,ACTS:ACTS2,CONCEPTS:CONCEPTS2,CHALL:CHALL2,EVID:EVID2,STORY:STORY2,FAC:FAC2,TQ:TQ2,SHORT:SHORT2,BADGES:BADGES2,blank:blankPK,rooms:true,
+ al:{PACK,ACTS,CONCEPTS,CHALL,EVID,FAC,SHORT,BADGES,blank:blankAL},
+ pk:{PACK:PK2,ACTS:ACTS2,CONCEPTS:CONCEPTS2,CHALL:CHALL2,EVID:EVID2,FAC:FAC2,SHORT:SHORT2,BADGES:BADGES2,blank:blankPK,rooms:true,
   KW:/إجراء|توقعات|زاوج|بطاقات|بطاقة الخروج|أدوار|دور محدد|سقال|نمذج|اللوحات|جيجسو|تمايز|انتظار|اختيار|تفاعل|حوار|استرجاع|استقصاء|مشكلات/,
   goal0:pGoal0,goalEx:PGOALEX,goalIntro:'هدفك يولد من المسافة بين مرآتك في بداية الجلسة وما تعلمته فيها. ست خطوات قصيرة.',
-  myTask:myTaskPK,tplDoc:tplDocPK,tplText:tplTextPK,click:pkClick,clickKeys:["gfinal", "isup", "medit", "mfocus", "msend", "ncheck", "need", "och", "pacc", "pall", "pinv", "pready", "psubj", "raddmine", "rate", "rjoin", "rleave", "rmsg", "rpick", "tract", "trdel", "trn", "trspot", "tstu", "tstuadd", "tstudel", "tus"],input:pkInput,after:roomInit,
-  walls:{mirror:['mirror']},SCW:{mirror:'أكثر ما يشغلنا في صفوفنا'},screenLoad:pkScreenLoad,screenTop:pkScreenTop,screenExtra:pkScreenExtra}};
+  click:pkClick,clickKeys:["gfinal", "isup", "medit", "mfocus", "msend", "ncheck", "need", "pacc", "pall", "pinv", "pready", "psubj", "raddmine", "rate", "rjoin", "rleave", "rmsg", "rpick", "tract", "trdel", "trn", "trspot", "tstu", "tstuadd", "tstudel", "tus"],input:pkInput,after:roomInit,
+  walls:{mirror:['mirror']},SCW:{mirror:'أكثر ما يشغلنا في صفوفنا'},screenLoad:pkScreenLoad,screenTop:pkScreenTop,screenExtra:pkScreenExtra},
+ cd:{PACK:PK3,ACTS:ACTS3,CONCEPTS:[],CHALL:[],EVID:[],FAC:FAC3,SHORT:{ctask:'المهمة'},BADGES:BADGES3,blank:blankCD,lite:true,walls:{}}};
 
 /* ======================================================================
    لوحة التحليلات (للمدرب)
@@ -1371,7 +1712,7 @@ function trStats(r,c){
  const late=M.people.filter(p=>p.status!=='سلّم').sort((a,b)=>ST_STATUS.indexOf(a.status)-ST_STATUS.indexOf(b.status));
  const days=p=>p.claimed?Math.floor((Date.now()-new Date(p.claimed))/864e5):'';
  o+=sec(5,'متابعة مهمة التأمل',`<div class="card white"><div class="chartbox" style="height:220px"><canvas id="ch-task"></canvas></div></div>
- <div class="card" style="margin-top:12px"><b>لم يسلّموا بعد (${late.length})</b>${late.length?`<details style="margin-top:8px" ${late.length<=12?'open':''}><summary class="muted" style="cursor:pointer">اعرض الأسماء</summary><div class="scroll" style="margin-top:8px;max-height:420px"><table class="tbl"><thead><tr><th>المعلم</th><th>المجموعة</th><th>الحالة</th><th>أيام منذ الجلسة</th></tr></thead><tbody>${late.map(p=>`<tr><td>${h(p.name)}</td><td>${h(cohortName(p.cohort))}</td><td><span class="chip ${p.status==='لم يخطط'?'cor':''}">${p.status}</span></td><td>${days(p)}</td></tr>`).join('')}</tbody></table></div></details>`:'<p class="muted">سلّم الجميع.</p>'}</div>`);
+ <div class="card" style="margin-top:12px"><b>لم يسلّموا بعد (${late.length})</b>${late.length?`<details style="margin-top:8px" ${late.length<=12?'open':''}><summary class="muted" style="cursor:pointer">اعرض الأسماء</summary><div class="scroll" style="margin-top:8px;max-height:420px"><table class="tbl"><thead><tr><th>المعلم</th><th>المجموعة</th><th>الحالة</th><th>أيام منذ الجلسة</th></tr></thead><tbody>${late.map(p=>`<tr><td>${h(p.name)}</td><td>${h(cohortName(p.cohort))}</td><td><span class="chip ${p.status==='لم يخطط'?'cor':''}">${stLabel(M.pack,p.status)}</span></td><td>${days(p)}</td></tr>`).join('')}</tbody></table></div></details>`:'<p class="muted">سلّم الجميع.</p>'}</div>`);
  // 6
  const HT=heatTime(M);
  o+=sec(6,'الخرائط الحرارية',`<div class="card white"><b>الأوقات × الأنشطة</b><p class="muted">عدد المشاركات وإنجازات الأنشطة في كل عشر دقائق من يوم الجلسة. الأغمق أكثر تفاعلاً.</p>${HT?`<div class="scroll"><table class="heat"><thead><tr><th></th>${HT.bins.map(b=>`<th>${b%30===0?hhmm(b):''}</th>`).join('')}</tr></thead><tbody>${M.acts.map((a,i)=>`<tr><th>${h(M.P.SHORT[a.id]||a.t)}</th>${HT.grid[i].map((v,j)=>`<td style="background:${heatCol(v,HT.max)}" title="${hhmm(HT.bins[j])}: ${v}">${v||''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'<p class="muted">لا توجد أحداث بتوقيت بعد.</p>'}</div>
@@ -1380,12 +1721,13 @@ function trStats(r,c){
  o+=sec(7,'مؤشرات خاصة بالحقيبة',packSpecificHtml(M));
  // 8
  const J=M.people;
- o+=sec(8,'رحلة المعلم عبر الحقائب',`<input type="text" id="stq" placeholder="ابحث باسم المعلم" value="${h(S.st.q)}" style="margin-bottom:10px"><div class="scroll" style="max-height:520px"><table class="tbl"><thead><tr><th>المعلم</th>${PROGS.filter(p=>PACKS[p.id]).map(p=>`<th>${h(PACKS[p.id].PACK.short)}</th>`).join('')}</tr></thead><tbody>${J.map(p=>`<tr data-n="${h(p.name)}"><td><b>${h(p.name)}</b><br><small class="muted">${h(cohortName(p.cohort))}${p.subject?' · '+h(p.subject):''}</small></td>${PROGS.filter(x=>PACKS[x.id]).map(x=>{const d=(M.allProg[p.code]||{})[x.id];if(!d)return '<td class="muted">—</td>';const pc=Math.round(PACKS[x.id].ACTS.filter(a=>d.done&&d.done[a.id]).length/PACKS[x.id].ACTS.length*100);return `<td><b>${pc}%</b> · ${h((d.task&&d.task.status)||'لم يخطط')}<br><small>${h((d.goal&&d.goal.text)||'لا هدف بعد')}</small></td>`}).join('')}</tr>`).join('')}</tbody></table></div>`);
+ o+=sec(8,'رحلة المعلم عبر الحقائب',`<input type="text" id="stq" placeholder="ابحث باسم المعلم" value="${h(S.st.q)}" style="margin-bottom:10px"><div class="scroll" style="max-height:520px"><table class="tbl"><thead><tr><th>المعلم</th>${PROGS.filter(p=>PACKS[p.id]).map(p=>`<th>${h(PACKS[p.id].PACK.short)}</th>`).join('')}</tr></thead><tbody>${J.map(p=>`<tr data-n="${h(p.name)}"><td><b>${h(p.name)}</b><br><small class="muted">${h(cohortName(p.cohort))}${p.subject?' · '+h(p.subject):''}</small></td>${PROGS.filter(x=>PACKS[x.id]).map(x=>{const d=(M.allProg[p.code]||{})[x.id];if(!d)return '<td class="muted">—</td>';const pc=Math.round(PACKS[x.id].ACTS.filter(a=>d.done&&d.done[a.id]).length/PACKS[x.id].ACTS.length*100);return `<td><b>${pc}%</b> · ${stLabel(x.id,(d.task&&d.task.status)||'لم يخطط')}<br><small>${h((d.goal&&d.goal.text)||'لا هدف بعد')}</small></td>`}).join('')}</tr>`).join('')}</tbody></table></div>`);
  // 9
  o+=sec(9,'التصدير',`<div class="card"><p>يُصدَّر ما تراه حسب التصفية الحالية (الحقيبة والمجموعة).</p><div class="row" style="margin-top:8px"><button class="btn sec" data-stword>نزّل التقرير الختامي (Word)</button><button class="btn" data-stxlsx>نزّل البيانات (Excel)</button></div><p class="muted" style="margin-top:8px">التقرير مرتب على محاور الملحق 10أ، وفيه الأرقام والأنماط وملاحظات «سجلي»، مع أسئلة توجيهية لما يحتاج تأملك. اختصره إلى صفحتين قبل الرفع.</p></div>`);
  return o;
 }
 function packSpecificHtml(M){
+ if(M.pack==='cd')return '<div class="card"><p class="muted">لا توجد أنشطة حضورية لهذه الحقيبة على المنصة بعد. حالة الخطط في تبويب «المهام».</p></div>';
  if(M.pack==='pk'){const doms=DOMS;
   const imap=countBy(M.people.flatMap(p=>STU.flatMap(s=>(p.d.imap&&p.d.imap[s.k])||[])));const bk=countBy(M.people.flatMap(p=>p.d.basket||[]));
   const pr=M.rooms.filter(r=>r.act==='plan'&&r.members.length>1);const full=pr.filter(r=>PLAN_F.every(([k])=>(r.card[k]||'').trim())).length;
@@ -1418,7 +1760,7 @@ function drawStats(){
  hbar('ch-fun',M.acts.map((a,i)=>[a.t,pctOf(M.people.filter(p=>p.done[i]).length,M.people.length)]),'#00818d',100);
  hbar('ch-chal',countBy(M.people.map(p=>p.d.goal&&p.d.goal.challenge)).slice(0,6),'#d9573c');
  hbar('ch-conc',countBy(M.people.map(p=>p.d.goal&&p.d.goal.concept)).slice(0,8),'#172951');
- mk('ch-task',{type:'bar',data:{labels:cs.filter(c=>!M.coh||c.id===M.coh).map(c=>c.name),datasets:ST_STATUS.map((s,i)=>({label:s,data:cs.filter(c=>!M.coh||c.id===M.coh).map(c=>M.people.filter(p=>p.cohort===c.id&&p.status===s).length),backgroundColor:ST_COL[i]}))},
+ mk('ch-task',{type:'bar',data:{labels:cs.filter(c=>!M.coh||c.id===M.coh).map(c=>c.name),datasets:ST_STATUS.map((s,i)=>({label:stLabel(M.pack,s),data:cs.filter(c=>!M.coh||c.id===M.coh).map(c=>M.people.filter(p=>p.cohort===c.id&&p.status===s).length),backgroundColor:ST_COL[i]}))},
   options:base({plugins:{legend:{display:true,position:'bottom',rtl:true}},scales:{x:{stacked:true},y:{stacked:true,beginAtZero:true,ticks:{precision:0}}}})});
  if(M.pack==='pk'){
   mk('ch-mirror',{type:'bar',data:{labels:cs.map(c=>c.name),datasets:DOMS.map(([k,l],i)=>({label:l,data:cs.map(c=>{const rs=by(c.id).map(p=>p.d.mirror).filter(m=>m&&m.sent).map(m=>m.r[k]||0);return +avg(rs).toFixed(2)}),backgroundColor:['#172951','#00818d','#d9573c'][i],borderRadius:4}))},
@@ -1444,7 +1786,7 @@ function stReportHtml(){
  const perCoh=cs.map(c=>{const ps=M.people.filter(p=>p.cohort===c.id);return `<tr><td>${h(c.name)}</td><td>${h(c.date_label)}</td><td>${ps.length}</td><td>${Math.round(avg(ps.map(p=>p.pct)))}%</td><td>${pctOf(ps.filter(p=>p.q.score===3).length,ps.length)}%</td><td>${pctOf(ps.filter(p=>p.status==='سلّم').length,ps.length)}%</td></tr>`}).join('');
  let spec='';
  if(M.pack==='pk'){spec=`<li>متوسط مرآة البداية: ${DOMS.map(([k,l])=>`${l} ${avg(M.people.map(p=>p.d.mirror).filter(m=>m&&m.sent).map(m=>m.r[k]||0)).toFixed(1)} من 5`).join('، ')}.</li><li>أكثر أنواع الدعم المختارة في خريطة التفاعل: ${countBy(M.people.flatMap(p=>STU.flatMap(s=>(p.d.imap&&p.d.imap[s.k])||[]))).slice(0,3).map(x=>`${x[0]} (${x[1]})`).join('، ')||'—'}.</li><li>أزواج «الجزء النشط»: ${M.rooms.filter(r=>r.act==='plan'&&r.members.length>1).length}، منها ${M.rooms.filter(r=>r.act==='plan'&&r.members.length>1&&PLAN_F.every(([k])=>(r.card[k]||'').trim())).length} خطة مكتملة.</li>`}
- else{const pub=M.people.filter(p=>p.d.tool&&p.d.tool.pub).length;spec=`<li>نشر ${pub} معلماً (${pctOf(pub,n)}%) أداة تقويم ذاتي من تصميمهم.</li><li>أكثر المعايير اختياراً: ${countBy(M.people.flatMap(p=>toolCrit(p.d.tool||{}))).slice(0,3).map(x=>`«${x[0]}» (${x[1]})`).join('، ')||'—'}.</li><li>ملاحظات «نجمتان وأمنية» المتبادلة: ${M.fb.length}.</li>`}
+ else if(M.pack==='al'){const pub=M.people.filter(p=>p.d.tool&&p.d.tool.pub).length;spec=`<li>نشر ${pub} معلماً (${pctOf(pub,n)}%) أداة تقويم ذاتي من تصميمهم.</li><li>أكثر المعايير اختياراً: ${countBy(M.people.flatMap(p=>toolCrit(p.d.tool||{}))).slice(0,3).map(x=>`«${x[0]}» (${x[1]})`).join('، ')||'—'}.</li><li>ملاحظات «نجمتان وأمنية» المتبادلة: ${M.fb.length}.</li>`}
  const logs=M.log.map(l=>`<li><b>${h((PACKS[M.pack].SHORT||{})[l.act]||l.act||'')}</b> (${h(cohortName(l.cohort))}): ${h(l.body)}</li>`).join('');
  const Q=t=>`<p class="q">${t}</p><p>&nbsp;</p>`;
  return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:Arial;direction:rtl;font-size:12pt}h1{font-size:16pt;color:#172951}h2{font-size:13pt;color:#00818d;margin-top:14pt;border-bottom:1px solid #ccd}td,th{border:1px solid #bbb;padding:4pt;font-size:10.5pt}th{background:#e0f2f3}.q{color:#666;font-style:italic}.g{color:#666;font-size:10pt}</style></head><body dir="rtl">
